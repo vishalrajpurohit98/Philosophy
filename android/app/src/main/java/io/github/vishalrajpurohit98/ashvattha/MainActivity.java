@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
         if (state != null) pendingText = state.getString("pending");
         root = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setBackgroundColor(Color.parseColor("#FAF7FB")); // opaque, so the window is not painted twice
         root.addView(web);
         setContentView(root);
         // Keep the page clear of the status bar, the navigation bar and the keyboard.
@@ -146,6 +146,7 @@ public class MainActivity extends Activity {
         public void theme(boolean dark) {
             runOnUiThread(() -> {
                 root.setBackgroundColor(Color.parseColor(dark ? "#1D0F26" : "#FAF7FB"));
+                web.setBackgroundColor(Color.parseColor(dark ? "#1D0F26" : "#FAF7FB"));
                 View d = getWindow().getDecorView();
                 int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                 d.setSystemUiVisibility(dark ? d.getSystemUiVisibility() & ~light : d.getSystemUiVisibility() | light);
