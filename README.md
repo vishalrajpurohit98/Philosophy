@@ -17,6 +17,30 @@ Open `site/index.html` in a browser. There is nothing to install or build.
 Each push to `main` runs `scripts/check.mjs` and then deploys `site/` to GitHub Pages.
 Pages must be switched on once: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 
+## Android app
+
+`android/` is a small app that shows the same page as the website. The **Build APK** workflow builds it on each push that changes the app, and opens it on an emulator as a test.
+
+**Get the APK:** open the latest run under **Actions > Build APK**, download **ashvattha-apk**, unzip it and open the `.apk` on your phone. Android asks you to allow installs from that source.
+
+**Keep one signing key.** Without your own key, each build is signed with a temporary one, and Android refuses to install it over an older build. Create a key once and keep a safe copy:
+
+```
+keytool -genkeypair -v -keystore release.jks -alias ashvattha -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 release.jks
+```
+
+Then add these under **Settings > Secrets and variables > Actions**. Never commit the key.
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | output of the `base64` command |
+| `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
+| `ANDROID_KEY_ALIAS` | `ashvattha` |
+| `ANDROID_KEY_PASSWORD` | the key password |
+
+**Public release:** with the key in place, push a tag such as `v1.0`. The workflow adds the APK to a GitHub release.
+
 ## Change the content
 
 Cards, stories, places and ideas are plain data in the `<script id="data">` block of `site/index.html`.
