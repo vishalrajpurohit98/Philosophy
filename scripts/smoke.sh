@@ -13,7 +13,10 @@ adb shell am start -W -n "$APP/.MainActivity" | tee shots/start.txt
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/ui.xml 2>/dev/null || true; }
 sees() { # waits up to a minute for a text on the screen
   for _ in $(seq 20); do
-    if dump | grep -qF "$1"; then echo "Found: $1"; return 0; fi
+    local screen; screen=$(dump)
+    if grep -qF "$1" <<< "$screen"; then echo "Found: $1"; return 0; fi
+    # Another app's "isn't responding" message can lie on top. One about this app still fails the test, through the log at the end.
+    if grep -qE "isn('|&apos;|’)t responding" <<< "$screen"; then echo 'Closing a system message'; tap Wait || true; fi
     sleep 3
   done
   echo "Not found: $1"; adb exec-out screencap -p > shots/failed.png; adb logcat -d | tail -80; return 1
