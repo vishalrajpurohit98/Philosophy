@@ -199,7 +199,7 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
     }
 }
 
-/** Only the words. The controls and the phone's own bars leave while the reader reads; a tap brings them back. */
+/** Only the words. The controls leave while the reader reads; a tap brings them back. */
 @Composable
 fun ReadScreen(m: AppModel, c: Card, back: () -> Unit) {
     var controls by remember { mutableStateOf(true) }
@@ -207,8 +207,9 @@ fun ReadScreen(m: AppModel, c: Card, back: () -> Unit) {
     DisposableEffect(Unit) {
         view.keepScreenOn = true
         val bars = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; bars?.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { view.keepScreenOn = false; bars?.show(WindowInsetsCompat.Type.systemBars()) }
+        // Only the clock and icons. Hiding the navigation bar too makes Android show a pop-up about it.
+        bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; bars?.hide(WindowInsetsCompat.Type.statusBars())
+        onDispose { view.keepScreenOn = false; bars?.show(WindowInsetsCompat.Type.statusBars()) }
     }
     LaunchedEffect(scroll.isScrollInProgress) { if (scroll.isScrollInProgress && scroll.value > 0) controls = false }
     Box(Modifier.fillMaxSize().background(tones.bg).clickable(null, null, onClickLabel = if (controls) "Hide the controls" else "Show the controls") { controls = !controls }) {
