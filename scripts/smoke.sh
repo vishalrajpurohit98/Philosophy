@@ -3,6 +3,9 @@
 set -euo pipefail
 APP=io.github.vishalrajpurohit98.ashvattha
 mkdir -p shots
+# A slow emulator may say that its own home screen is not responding. Trouble in this app is found in the log at the end.
+adb shell settings put global hide_error_dialogs 1
+sleep 20
 adb install -r out/*.apk
 adb logcat -c
 adb shell am start -W -n "$APP/.MainActivity" | tee shots/start.txt
