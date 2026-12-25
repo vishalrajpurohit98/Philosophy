@@ -53,7 +53,7 @@ adb shell cmd statusbar expand-notifications; sleep 2; shot notification
 title=$(adb shell dumpsys notification --noredact | grep -A40 "pkg=$APP" | grep -oE 'android.title=String \([^)]*\)' | head -1 | sed -E 's/.*\((.*)\)/\1/'); echo "Today: $title"
 tap "$title"; sees 'Other ways to see it'; shot fromnotification; adb shell input keyevent BACK
 # The home screen widget. Home screens differ, so this part only takes pictures.
-sees 'Today’s card'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
+sees 'Six places'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
 if tap 'Add the widget'; then sleep 3; shot addwidget; tap 'Add to home screen' || tap 'Add automatically' || true; sleep 3; adb shell input keyevent HOME; sleep 3; shot home; fi || true
 if adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $APP"; then adb logcat -d | grep -A25 'FATAL EXCEPTION'; exit 1; fi
 echo 'The app opens and works'

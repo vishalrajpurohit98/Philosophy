@@ -81,7 +81,7 @@ fun Tree(m: AppModel, p: Progress, go: (String) -> Unit) {
         item {
             Column(Modifier.fillMaxWidth().padding(20.dp, 20.dp, 20.dp, 6.dp), Arrangement.spacedBy(10.dp)) {
                 Heading(if (all.isEmpty()) "No leaves yet" else "${all.size} ${if (all.size == 1) "leaf" else "leaves"}")
-                if (all.isEmpty()) { Text("Open a card, choose Reflect and write a line or two. Your first leaf will grow here.", color = tones.ink, style = Type.body); MainButton("Open today’s card") { go("card/${m.daily.id}/2") } }
+                if (all.isEmpty()) { Text("Open a card, choose Practice and write a line or two. Your first leaf will grow here.", color = tones.ink, style = Type.body); MainButton("Open today’s card") { go("card/${m.daily.id}/2") } }
             }
         }
         items(all, key = { (t, e) -> "$t${e::class.simpleName}${e.hashCode()}" }) { (t, e) ->
