@@ -78,7 +78,7 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     val found = remember(word, filter, p.fav) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.group == filter)) && word in t }.map { it.first } }
     val tales = remember(word, filter) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
     val focus = LocalFocusManager.current
-    LazyVerticalGrid(GridCells.Adaptive(148.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
         item(span = whole) { Bleed { TopLine("Cards", m.droneOn, m::toggleDrone) { go("settings") } } }
         item(span = whole) {

@@ -31,7 +31,7 @@ import kotlin.concurrent.thread
 
 /** Uses the app the way a reader does. Each step also saves a picture to build/shots. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w392dp-h850dp-420dpi")
+@Config(qualifiers = "w411dp-h914dp-420dpi")
 class ScreensTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 

@@ -26,7 +26,8 @@ tap Cards; sees 'Search a word'; shot cards
 tap 'Act, then let go'; sees 'Your claim is on the action alone'; shot card
 tap Story; sees 'The eye of the bird'; shot story
 adb shell input keyevent BACK; sees 'Search a word'
-for _ in 1 2 3 4 5 6; do adb shell input swipe 160 500 160 150 200; done
+read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
+for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
 tap Journey; sees 'of 5 read'; shot journey
 tap Explore; sees 'Picture stories'
 tap Tree; sees 'No leaves yet'; shot tree
