@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.junit.Rule
 import org.junit.Test
@@ -43,6 +44,8 @@ class ScreensTest {
     }
     private fun text(t: String) = ui.onAllNodesWithText(t, substring = true).onFirst()
     private fun tap(t: String) = ui.onAllNodes(hasText(t) and hasClickAction()).onLast().performClick()
+    /** For buttons lower on a page: scrolls there first. A message or the Ask button may lie over the spot, so this does not go by position. */
+    private fun press(t: String) { ui.onAllNodes(hasText(t) and hasClickAction()).onLast().performScrollTo().performSemanticsAction(SemanticsActions.OnClick); ui.waitForIdle() }
     private fun SemanticsNodeInteraction.there() = apply { assertExists() }
     private fun back() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
     private fun icon(d: String) = ui.onNodeWithContentDescription(d)
@@ -52,9 +55,9 @@ class ScreensTest {
         tap("Anger"); shot("02-anger")
         ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); shot("03-turned")
         tap("Read more"); icon("Ask about this card").there(); shot("04-card")
-        tap("Story"); shot("05-story"); tap("Views"); shot("06-views"); tap("Practice"); ui.waitForIdle(); tap("I did this"); text("Done today").there(); shot("07-practice")
-        tap("Reflect"); ui.waitForIdle(); tap("Grow a leaf"); text("Write a line first.").there()
-        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("I waited before replying."); tap("Grow a leaf"); shot("08-reflect")
+        tap("Story"); shot("05-story"); tap("Views"); shot("06-views"); tap("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
+        tap("Reflect"); ui.waitForIdle(); press("Grow a leaf"); text("Write a line first.").there()
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("I waited before replying."); press("Grow a leaf"); shot("08-reflect")
         icon("Save this card").performClick(); icon("Remove from saved").there()
         back(); text("What is on your mind?").there()
         tap("Tree"); text("2 leaves").there(); text("I waited before replying.").there(); shot("09-tree")
