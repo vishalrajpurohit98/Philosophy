@@ -38,7 +38,7 @@ adb shell input keyevent BACK; sees 'Search a word'
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
 tap Journey; sees 'of 5 read'; shot journey
-tap Explore; sees 'Picture stories'
+tap Explore; sees 'Picture stories'; tap Mind; sees 'Guess first, then tap'; shot fact; tap 'Guess first, then tap'; sees 'Why it matters'; shot factturned; adb shell input keyevent BACK; sees 'Picture stories'
 tap Tree; sees 'No leaves yet'; shot tree
 adb shell input keyevent BACK; sees 'Today’s card'
 # Android may close an app in the background. What was read must still be there.
@@ -51,9 +51,9 @@ adb shell am broadcast -a "$APP.REMIND" -n "$APP/.DailyReceiver" >/dev/null; sle
 adb shell dumpsys notification --noredact | grep -q "pkg=$APP" && echo 'The notification is shown'
 adb shell cmd statusbar expand-notifications; sleep 2; shot notification
 title=$(adb shell dumpsys notification --noredact | grep -A40 "pkg=$APP" | grep -oE 'android.title=String \([^)]*\)' | head -1 | sed -E 's/.*\((.*)\)/\1/'); echo "Today: $title"
-tap "$title"; sees 'Other ways to see it'; shot fromnotification; adb shell input keyevent BACK
+tap "$title"; sees 'In simple words'; shot fromnotification; adb shell input keyevent BACK
 # The home screen widget. Home screens differ, so this part only takes pictures.
-sees 'Six places'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
+sees 'Eight places'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
 if tap 'Add the widget'; then sleep 3; shot addwidget; tap 'Add to home screen' || tap 'Add automatically' || true; sleep 3; adb shell input keyevent HOME; sleep 3; shot home; fi || true
 if adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $APP"; then adb logcat -d | grep -A25 'FATAL EXCEPTION'; exit 1; fi
 echo 'The app opens and works'

@@ -66,7 +66,13 @@ fun Explore(m: AppModel, go: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { TopLine("Explore", m.droneOn, m::toggleDrone) { go("settings") } }
         item {
-            Heading("Picture stories", Modifier.padding(20.dp, 8.dp, 20.dp, 12.dp))
+            Heading("Facts", Modifier.padding(20.dp, 8.dp, 20.dp, 12.dp))
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                itemsIndexed(m.content.topics) { i, t -> TopicTile(m, i, t) { go("facts/$i") } }
+            }
+        }
+        item {
+            Heading("Picture stories", Modifier.padding(20.dp, 32.dp, 20.dp, 12.dp))
             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 itemsIndexed(m.content.tales) { i, _ -> TaleCard(m, i, Modifier.width(288.dp)) { go("tale/$i") } }
             }

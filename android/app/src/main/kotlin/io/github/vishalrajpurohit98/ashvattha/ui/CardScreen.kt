@@ -1,5 +1,7 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.layout.FlowRow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -114,16 +116,18 @@ fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit,
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(tones.bg).nestedScroll(watch)) {
         HorizontalPager(state, Modifier.fillMaxSize(), key = { all[it].id }) { i -> CardPage(m, p, all[i], if (all[i].id == id) tab else 0, go) { if (i == state.currentPage) past = it } }
-        val glass = Color.Black.copy(alpha = .38f)
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp)) {
-            RoundButton(Icons.BACK, "Back", back = glass, ink = Color.White, onClick = back)
+        // Over the picture the buttons are glass. Over the text they get a plain bar, so that no line runs behind them.
+        val glass by animateColorAsState(if (past) tones.surface else Color.Black.copy(alpha = .38f), label = "glass"); val line by animateColorAsState(if (past) tones.ink else Color.White, label = "line")
+        val bar by animateColorAsState(if (past) tones.bg else tones.bg.copy(alpha = 0f), label = "bar")
+        Row(Modifier.fillMaxWidth().background(bar).statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp)) {
+            RoundButton(Icons.BACK, "Back", back = glass, ink = line, onClick = back)
             Spacer(Modifier.weight(1f))
-            RoundButton(Icons.LISTEN, "Listen to the verse", back = glass, ink = Color.White) { m.listen(card) }
-            RoundButton(Icons.READ, "Reading view", back = glass, ink = Color.White) { go("read/${card.id}") }
-            RoundButton(Icons.SHARE, "Share as a picture", back = glass, ink = Color.White) {
+            RoundButton(Icons.LISTEN, "Listen to the verse", back = glass, ink = line) { m.listen(card) }
+            RoundButton(Icons.READ, "Reading view", back = glass, ink = line) { go("read/${card.id}") }
+            RoundButton(Icons.SHARE, "Share as a picture", back = glass, ink = line) {
                 scope.launch { try { context.startActivity(withContext(Dispatchers.Default) { Pictures.share(context, card) }) } catch (e: IOException) { m.say("The picture could not be made. Check that the phone has free space.") } }
             }
-            RoundButton(Icons.HEART, if (card.id in p.fav) "Remove from saved" else "Save this card", on = card.id in p.fav, back = glass, ink = Color.White) { m.toggleSaved(card) }
+            RoundButton(Icons.HEART, if (card.id in p.fav) "Remove from saved" else "Save this card", on = card.id in p.fav, back = glass, ink = line) { m.toggleSaved(card) }
         }
         AnimatedVisibility(asking, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp), enter = fadeIn() + scaleIn(initialScale = .7f), exit = fadeOut() + scaleOut(targetScale = .7f)) {
             Row(Modifier.semantics(true) { contentDescription = "Ask about this card" }.press { go("chat/${card.id}") }.clip(CircleShape).background(tones.ink).padding(22.dp, 15.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -144,6 +148,10 @@ fun BarIcons(dark: Boolean) {
     }
 }
 
+/** Long texts come with an empty line between paragraphs. */
+@Composable
+private fun Paragraphs(text: String, style: TextStyle = Type.body) = text.split("\n\n").forEach { Text(it, color = tones.ink, style = style) }
+
 @Composable
 private fun Panel(title: String, text: String) = Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(18.dp)) {
     Text(title, color = tones.ink, style = Type.strong); Text(text, Modifier.padding(top = 2.dp), tones.ink, style = Type.body)
@@ -152,7 +160,7 @@ private fun Panel(title: String, text: String) = Column(Modifier.fillMaxWidth().
 @Composable
 private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String) -> Unit, past: (Boolean) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(first.coerceIn(TABS.indices)) }
-    val scroll = rememberScrollState(); val edge = with(LocalDensity.current) { 320.dp.toPx() }
+    val scope = rememberCoroutineScope(); val scroll = rememberScrollState(); val edge = with(LocalDensity.current) { 320.dp.toPx() }
     val covered by remember { derivedStateOf { scroll.value > edge } }
     LaunchedEffect(covered) { past(covered) }
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll)) {
@@ -178,14 +186,33 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
                 Column(Modifier.fillMaxWidth().heightIn(min = 260.dp).padding(24.dp, 20.dp, 24.dp, 100.dp), Arrangement.spacedBy(12.dp)) {
                     when (n) {
                         0 -> {
-                            Heading(c.meaning); Text(c.why, color = tones.ink, style = Type.body)
+                            Heading(c.meaning)
+                            Column(Modifier.padding(top = 4.dp).fillMaxWidth().clip(Round).background(hex(c.art.deep)).padding(18.dp)) {
+                                Text("In simple words", color = Color.White.copy(alpha = .85f), style = Type.label)
+                                Text(c.depth.simple, Modifier.padding(top = 4.dp), Color.White, style = Type.body.copy(fontSize = Type.body.fontSize * 1.1f, lineHeight = Type.body.lineHeight * 1.1f))
+                            }
+                            Heading("What is happening here", Modifier.padding(top = 14.dp), Type.heading); Text(c.why, color = tones.ink, style = Type.body)
+                            Heading("Go deeper", Modifier.padding(top = 14.dp), Type.heading); Paragraphs(c.depth.deeper)
+                            Spacer(Modifier.height(2.dp)); Panel("From daily life", c.depth.example); Panel("Easy to misunderstand", c.depth.careful)
+                            Heading("Key words", Modifier.padding(top = 14.dp), Type.heading)
+                            FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) { c.depth.words.forEach { (word, sense) ->
+                                Column(Modifier.clip(RoundedCornerShape(16.dp)).background(tones.surface).padding(14.dp, 9.dp)) { Text(word, color = tones.ink, style = Type.strong); Text(sense, color = tones.soft, style = Type.small) }
+                            } }
                             Heading("Other ways to see it", Modifier.padding(top = 14.dp), Type.heading)
                             c.views.forEach { (who, what) -> Panel(who, what) }
+                            // The tabs are far up by now.
+                            MainButton("Next: the story", Modifier.padding(top = 10.dp)) { tab = 1; scope.launch { scroll.animateScrollTo(edge.toInt()) } }
                         }
                         1 -> {
                             Scene("s_${c.id}", "Illustration for ${c.story.title}", Modifier.fillMaxWidth().aspectRatio(1.6f).clip(Round))
-                            Heading(c.story.title); Text(c.story.text, color = tones.ink, style = Type.body); Text(c.story.from, color = tones.soft, style = Type.small)
-                            if (c.story.tale >= 0) MainButton("See the full story in pictures") { go("tale/${c.story.tale}") }
+                            Heading(c.story.title)
+                            var full by rememberSaveable { mutableStateOf(false) }
+                            AnimatedContent(full, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "story") { long ->
+                                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { Paragraphs(if (long) c.depth.full else c.story.text) }
+                            }
+                            MainButton(if (full) "Show the short version" else "Read the full story", Modifier.padding(top = 4.dp)) { full = !full }
+                            Text(c.story.from, color = tones.soft, style = Type.small)
+                            if (c.story.tale >= 0) QuietButton("See this story in pictures") { go("tale/${c.story.tale}") }
                         }
                         else -> {
                             Heading(c.now); Panel("Try it today", c.practice)
@@ -217,9 +244,10 @@ fun ReadScreen(m: AppModel, c: Card, back: () -> Unit) {
             Column(Modifier.widthIn(max = 620.dp).fillMaxWidth(), Arrangement.spacedBy(18.dp)) {
                 val body = Type.body.copy(fontSize = Type.body.fontSize * 1.1f, lineHeight = Type.body.lineHeight * 1.2f)
                 Heading(c.title, style = Type.display); Text(c.original, color = tones.ink, style = Type.verse.copy(localeList = LocaleList(c.lang)))
-                Text(c.translit, color = tones.soft, style = body.copy(fontStyle = FontStyle.Italic)); Heading(c.meaning, Modifier.padding(top = 8.dp)); Text(c.why, color = tones.ink, style = body)
+                Text(c.translit, color = tones.soft, style = body.copy(fontStyle = FontStyle.Italic)); Heading(c.meaning, Modifier.padding(top = 8.dp)); Text(c.depth.simple, color = tones.ink, style = body.copy(fontWeight = FontWeight.Bold)); Text(c.why, color = tones.ink, style = body)
+                Paragraphs(c.depth.deeper, body); Text(c.depth.example, color = tones.ink, style = body); Text(c.depth.careful, color = tones.ink, style = body)
                 c.views.forEach { (who, what) -> Column { Text(who, color = tones.ink, style = body.copy(fontWeight = FontWeight.Bold)); Text(what, color = tones.ink, style = body) } }
-                Heading(c.story.title, Modifier.padding(top = 18.dp)); Text(c.story.text, color = tones.ink, style = body); Text("${c.ref}. Story: ${c.story.from}.", color = tones.soft, style = Type.small)
+                Heading(c.story.title, Modifier.padding(top = 18.dp)); Paragraphs(c.depth.full, body); Text("${c.ref}. Story: ${c.story.from}.", color = tones.soft, style = Type.small)
             }
         } }
         AnimatedVisibility(controls, Modifier.fillMaxWidth(), enter = fadeIn(), exit = fadeOut()) {

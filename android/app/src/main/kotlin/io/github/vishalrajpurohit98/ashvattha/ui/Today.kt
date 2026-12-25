@@ -75,9 +75,11 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit, tab: (Int) -> Unit) {
         Pills(m.content.moods, mood) { mood = if (mood == it) null else it; deal = Random.nextInt() }
         key(mood, deal) { Hand(hand, m, p, go) }
         Row(Modifier.padding(horizontal = 20.dp).height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-            Tile(Icons.JOURNEY, "Journey", "${p.read.size} of 30 cards read", Modifier.weight(1f)) { tab(1) }
+            Tile(Icons.JOURNEY, "Journey", "${p.read.size} of ${m.content.cards.size} cards read", Modifier.weight(1f)) { tab(1) }
             Tile(Icons.TREE, "Your tree", if (p.leaves == 0) "No leaves yet" else "${p.leaves} ${if (p.leaves == 1) "leaf" else "leaves"}", Modifier.weight(1f)) { tab(4) }
         }
+        val fact = m.content.factOfTheDay()
+        FactTile(m, fact, Modifier.padding(20.dp, 12.dp, 20.dp, 0.dp).fillMaxWidth()) { go("facts/${fact.id}") }
         Spacer(Modifier.height(24.dp))
     }
 }

@@ -62,6 +62,7 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
         if (c.place !in p.lit && readIn(p, c.place) == 5) { store.update { it.copy(lit = it.lit + c.place) }; party = Party(c.place) }
     }
     fun toggleSaved(c: Card) { val was = c.id in progress.value.fav; store.update { it.copy(fav = if (was) it.fav - c.id else it.fav + c.id) }; say(if (was) "Removed from saved" else "Saved") }
+    fun toggleFact(id: String) { val was = id in progress.value.facts; store.update { it.copy(facts = if (was) it.facts - id else it.facts + id) }; say(if (was) "Removed from saved" else "Saved") }
     fun practised(c: Card) { if (progress.value.doneToday(c.id)) return; store.update { it.copy(done = it.done + Done(c.id, System.currentTimeMillis())) }; party = Party(null); say("A new leaf has grown") }
     fun draft(c: Card, text: String) = store.update { it.copy(draft = if (text.isEmpty()) it.draft - c.id else it.draft + (c.id to text)) }
     fun reflect(c: Card, text: String) { store.update { it.copy(notes = it.notes + Note(c.id, text.trim(), System.currentTimeMillis()), draft = it.draft - c.id) }; party = Party(null); say("A new leaf has grown") }

@@ -101,7 +101,7 @@ private fun Picture(m: AppModel, leaves: List<Int>) {
     LaunchedEffect(leaves.size) { grown.snapTo(if (leaves.size > 1) .4f else 0f); grown.animateTo(1f, tween(1100, easing = FastOutSlowInEasing)) }
     val art = remember { m.content.inPlace(5)[0].art }; val dark = tones.dark
     val sky = if (dark) listOf(hex("#3A1E45"), hex("#1E1B25")) else listOf(hex("#FFDCCB"), hex("#FFF3EC")); val bark = if (dark) hex("#C58AB4") else hex("#7D3069")
-    val colors = remember { (0..5).map { hex(m.content.face(it).art.sky[1]) } }
+    val colors = remember { m.content.places.indices.map { hex(m.content.face(it).art.sky[1]) } }
     Canvas(Modifier.padding(horizontal = 20.dp).widthIn(max = 560.dp).fillMaxWidth().aspectRatio(520 / 540f).clip(Round).semantics { contentDescription = "An upside-down tree with ${leaves.size} leaves" }) {
         drawRect(Brush.verticalGradient(sky))
         scale(size.width / 520, Offset.Zero) {

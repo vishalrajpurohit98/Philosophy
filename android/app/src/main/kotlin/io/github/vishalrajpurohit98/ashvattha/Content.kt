@@ -6,6 +6,11 @@ import androidx.compose.runtime.Immutable
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** The longer explanation of a card, and its story in full. */
+@Immutable data class Depth(val simple: String, val deeper: String, val example: String, val careful: String, val words: List<Pair<String, String>>, val full: String)
+@Immutable data class Topic(val name: String, val symbol: String)
+@Immutable data class Fact(val id: String, val topic: Int, val symbol: String, val card: String, val source: String, val question: String, val answer: String, val why: String, val use: String)
+
 /** The words and pictures of the app. They are read once from assets/content.json. */
 @Immutable data class Layer(val path: String, val color: String, val alpha: Float)
 @Immutable data class Art(val sky: List<String>, val sunX: Float, val sunY: Float, val sunR: Float, val sun: String, val deep: String, val ink: List<String>, val layers: List<Layer>)
@@ -14,10 +19,12 @@ import org.json.JSONObject
     val id: String, val place: Int, val source: String, val symbol: String, val title: String, val ref: String,
     val original: String, val lang: String, val translit: String, val meaning: String, val why: String,
     val views: List<Pair<String, String>>, val now: String, val practice: String, val moods: List<String>,
-    val story: Story, val art: Art, val index: Int,
+    val story: Story, val depth: Depth, val art: Art, val index: Int,
 ) {
     val shortRef get() = ref.substringBefore(" (").replace(" Upanishad", "").replace("Bhagavad ", "")
-    val group get() = when (source) { "g" -> "Gita"; "u" -> "Upanishads"; else -> "World" }
+    val group get() = when (source) { "g" -> "Gita"; "u" -> "Upanishads"; "a" -> "Ashtavakra"; "l" -> "Lao Tzu"; else -> "World" }
+    /** The older water card is by Laozi too. It stays at the crossroads, but the filter finds it. */
+    fun isIn(group: String) = this.group == group || (group == "Lao Tzu" && "Laozi" in ref)
 }
 @Immutable data class Place(val name: String, val about: String, val symbol: String)
 @Immutable data class Sage(val name: String, val symbol: String, val back: String, val ink: String)
@@ -38,6 +45,7 @@ class Content(json: String, val hinglish: Boolean = false) {
             c.getString("original"), c.getString("lang"), c.getString("translit"), (x ?: c).getString("meaning"), (x ?: c).getString("why"),
             c.getJSONArray("views").pairs().mapIndexed { n, v -> v.first to (x?.getJSONArray("views")?.getString(n) ?: v.second) }, (x ?: c).getString("now"), (x ?: c).getString("practice"), c.getJSONArray("moods").strings(),
             Story(x?.getString("title") ?: s.getString("title"), s.getString("from"), x?.getString("story") ?: s.getString("text"), s.getInt("tale")),
+            (x ?: c).let { d -> Depth(d.getString("simple"), d.getString("deeper"), d.getString("example"), d.getString("careful"), c.getJSONArray("words").pairs().mapIndexed { n, w -> w.first to (x?.getJSONArray("words")?.getString(n) ?: w.second) }, d.getString("full")) },
             Art(
                 a.getJSONArray("sky").strings(), sun.getDouble(0).toFloat(), sun.getDouble(1).toFloat(), sun.getDouble(2).toFloat(), sun.getString(3),
                 a.getString("deep"), a.getJSONArray("ink").strings(),
@@ -57,18 +65,24 @@ class Content(json: String, val hinglish: Boolean = false) {
         val x = hi?.getJSONArray("tales")?.getJSONObject(i) ?: it
         Tale(x.getString("title"), it.getString("from"), it.getString("card"), x.getJSONArray("scenes").strings())
     }
+    val topics = o.getJSONArray("topics").objects().mapIndexed { i, it -> Topic(hi?.getJSONArray("topics")?.getString(i) ?: it.getString("name"), it.getString("symbol")) }
+    val facts = o.getJSONArray("facts").objects().mapIndexed { i, it ->
+        val x = hi?.getJSONArray("facts")?.getJSONObject(i) ?: it
+        Fact(it.getString("id"), it.getInt("topic"), it.getString("symbol"), it.getString("card"), it.getString("source"), x.getString("q"), x.getString("a"), x.getString("why"), x.getString("use"))
+    }
     val symbols = o.getJSONObject("symbols").let { s -> s.keys().asSequence().associateWith { s.getString(it) } }
 
     private val byId = cards.associateBy { it.id }
     fun card(id: String) = byId[id]
     fun inPlace(p: Int) = cards.filter { it.place == p }
     /** The card whose picture stands for a place. */
-    fun face(p: Int) = inPlace(p)[listOf(0, 1, 0, 1, 0, 4)[p]]
+    fun face(p: Int) = inPlace(p)[listOf(0, 1, 0, 1, 0, 4, 3, 4)[p]]
     /** An idea is linked if either side names the other. */
     fun linked(name: String) = (ideas.first { it.name == name }.links + ideas.filter { name in it.links }.map { it.name }).distinct()
 
-    /** The card of the day. Everybody gets the same one, and all thirty come round in a month. */
-    fun daily(day: LocalDate = LocalDate.now()) = cards[((day.toEpochDay() * 7) % 30).toInt()]
+    /** The card of the day. Everybody gets the same one, and all of them come round. */
+    fun daily(day: LocalDate = LocalDate.now()) = cards[((day.toEpochDay() * 7) % cards.size).toInt()]
+    fun factOfTheDay(day: LocalDate = LocalDate.now()) = facts[((day.toEpochDay() * 11) % facts.size).toInt()]
 
     companion object {
         fun load(c: Context, hinglish: Boolean = false) = Content(c.assets.open("content.json").bufferedReader().use { it.readText() }, hinglish)

@@ -124,6 +124,7 @@ fun App(m: AppModel) {
                         "card" -> CardScreen(m, p, a[1], a.getOrNull(2)?.toIntOrNull() ?: 0, back, go) { showing = it }
                         "chat" -> m.content.card(a[1])?.let { ChatScreen(m, p, it, back, go) }
                         "read" -> m.content.card(a[1])?.let { ReadScreen(m, it, back) }
+                        "facts" -> FactsScreen(m, p, a[1], back, go)
                         "tale" -> TaleScreen(m, a[1].toInt(), back) { back(); go("card/$it") }
                         else -> SettingsScreen(m, p, back)
                     }

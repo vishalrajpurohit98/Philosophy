@@ -58,14 +58,14 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
-private class Bit(r: Random) { val x = r.nextFloat(); val from = r.nextFloat() * .35f; val sway = 14 + r.nextFloat() * 34; val turn = r.nextFloat() * 720 - 360; val size = .7f + r.nextFloat() * .9f; val color = r.nextInt(6); val phase = r.nextFloat() * 6 }
+private class Bit(r: Random) { val x = r.nextFloat(); val from = r.nextFloat() * .35f; val sway = 14 + r.nextFloat() * 34; val turn = r.nextFloat() * 720 - 360; val size = .7f + r.nextFloat() * .9f; val color = r.nextInt(8); val phase = r.nextFloat() * 6 }
 
 /** Leaves drift over the screen for two seconds. For a lit place, its card rises in the middle as well. */
 @Composable
 fun Celebration(m: AppModel, party: Party, done: () -> Unit) {
     val time = remember { Animatable(0f) }; val rise = remember { Animatable(0f) }; val buzz = LocalHapticFeedback.current
     val bits = remember { Random(party.hashCode()).let { r -> List(if (party.place == null) 16 else 34) { Bit(r) } } }
-    val leaves = remember { (0..5).map { hex(m.content.face(it).art.sky[1]) } }
+    val leaves = remember { m.content.places.indices.map { hex(m.content.face(it).art.sky[1]) } }
     LaunchedEffect(Unit) {
         buzz.performHapticFeedback(HapticFeedbackType.LongPress)
         launch { rise.animateTo(1f, spring(dampingRatio = .6f, stiffness = 220f)) }

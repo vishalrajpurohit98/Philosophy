@@ -2,7 +2,7 @@
 
 An illustrated app for learning the Bhagavad Gita, the Upanishads and world philosophy.
 
-- 30 cards with the verse, meaning, story, viewpoints, a practice and a private reflection
+- 40 cards with the verse, meaning, story, viewpoints, a practice and a private reflection
 - Journey map, picture stories, five sages, a web of ideas and a tree that grows with your reflections
 - AI chat about any card, using your own key for Groq, OpenRouter, Google Gemini, Mistral, Cerebras or an OpenAI-compatible service
 - Light and dark themes

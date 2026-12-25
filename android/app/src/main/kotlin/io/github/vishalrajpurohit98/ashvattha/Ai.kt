@@ -160,6 +160,7 @@ Original: ${c.original}
 Transliteration: ${c.translit}
 Meaning: ${c.meaning}
 Explanation: ${c.why}
+Going deeper: ${c.depth.deeper.replace("\n\n", " ")}
 Views: ${c.views.joinToString(" | ") { "${it.first}: ${it.second}" }}
 Modern situation: ${c.now}
 Practice: ${c.practice}

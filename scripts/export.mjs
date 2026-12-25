@@ -1,12 +1,17 @@
-// Writes the content of site/index.html as JSON for the Android app, so that both show the same words and pictures.
+// Writes the content of site/index.html and content/ as JSON for the Android app, so that both show the same words and pictures.
+// It also puts the longer texts from content/ into site/index.html.
 //   node scripts/export.mjs            writes android/app/src/main/assets/content.json
 //   node scripts/export.mjs --check    fails if that file is out of date
 //   node scripts/export.mjs --scenes   prints the story pictures as SVG, for scripts/scenes.py
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 import * as hi from '../content/hinglish.mjs';
+import deep from '../content/deep.mjs';
+import deepHi from '../content/deep-hinglish.mjs';
+import { topics, facts } from '../content/facts.mjs';
 
-const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+const site = new URL('../site/index.html', import.meta.url);
+const html = readFileSync(site, 'utf8');
 const out = new URL('../android/app/src/main/assets/content.json', import.meta.url);
 const cut = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); if (i < 0 || j < 0) throw Error(`Not found: ${a}`); return html.slice(i, j); };
 
@@ -44,14 +49,21 @@ d.TALES.forEach((t, i) => { if (hi.tales[i]?.[1].length !== t.sc.length) gaps.pu
 d.ASK.forEach((q, i) => { if (hi.questions[i]?.[1].length !== q.a.length || !hi.questions[i][2]) gaps.push(q.q); });
 Object.keys(d.IDEAS).forEach(k => { if (!hi.ideas[k]) gaps.push(k); });
 if (hi.places.length !== d.PLACES.length) gaps.push('places');
-const odd = JSON.stringify([hi.cards, hi.places, hi.tales, hi.questions, hi.ideas]).match(/[^\x20-\x7e“”‘’]/g);
+for (const c of d.CARDS) {
+  const x = deep[c.id], y = deepHi[c.id];
+  if (!x || !y || ['s', 'd', 'x', 'w', 'l'].some(k => !x[k] || !y[k]) || !x.k?.length || y.k?.length !== x.k.length) gaps.push(`${c.id} (long text)`);
+}
+for (const f of facts) if (!topics[f.t] || !d.S[f.y] || !d.CARDS.some(c => c.id === f.r) || !f.s || [f.e, f.h].some(x => x?.length !== 4 || x.some(t => !t))) gaps.push(f.id);
+const odd = JSON.stringify([deepHi, facts.map(f => f.h), topics.map(t => t[1]), hi.cards, hi.places, hi.tales, hi.questions, hi.ideas]).match(/[^\x20-\x7e“”‘’]/g);
 if (odd) gaps.push('letters outside the Latin alphabet: ' + [...new Set(odd)].join(' '));
 if (gaps.length) { console.error('Hinglish text is incomplete: ' + gaps.join(', ')); process.exit(1); }
 
+const long = x => ({ simple: x.s, deeper: x.d, example: x.x, careful: x.w, full: x.l });
+const say = x => ({ q: x[0], a: x[1], why: x[2], use: x[3] });
 const json = JSON.stringify({
   cards: d.CARDS.map(c => {
     const a = d.artOf(c), s = d.STORY[c.id];
-    return { id: c.id, place: c.p, source: c.s, symbol: c.sy, title: c.w, ref: c.ref, original: c.sa, lang: c.l || 'sa', translit: c.tr, meaning: c.m, why: c.e, views: c.v, now: c.n, practice: c.a, moods: c.mo,
+    return { id: c.id, place: c.p, source: c.s, symbol: c.sy, title: c.w, ref: c.ref, original: c.sa, lang: c.l || 'sa', translit: c.tr, meaning: c.m, why: c.e, views: c.v, now: c.n, practice: c.a, moods: c.mo, ...long(deep[c.id]), words: deep[c.id].k,
       story: { title: s[0], from: s[1], text: s[2], tale: s[3] ?? -1 },
       art: { sky: a.sky, sun: a.sun, deep: a.deep, ink: a.ink, layers: a.lay } };
   }),
@@ -62,13 +74,20 @@ const json = JSON.stringify({
   ideas: Object.entries(d.IDEAS).map(([name, [about, links, cards]]) => ({ name, about, links, cards })),
   tales: d.TALES.map(t => ({ title: t.t, from: t.r, card: t.id, scenes: t.sc.map(s => s[1]) })),
   hinglish: {
-    cards: Object.fromEntries(d.CARDS.map(c => { const x = hi.cards[c.id]; return [c.id, { meaning: x.m, why: x.e, views: x.v, now: x.n, practice: x.a, title: x.s[0], story: x.s[1] }]; })),
+    cards: Object.fromEntries(d.CARDS.map(c => { const x = hi.cards[c.id]; return [c.id, { meaning: x.m, why: x.e, views: x.v, now: x.n, practice: x.a, title: x.s[0], story: x.s[1], ...long(deepHi[c.id]), words: deepHi[c.id].k }]; })),
     places: hi.places, tales: hi.tales.map(t => ({ title: t[0], scenes: t[1] })), questions: hi.questions.map(q => ({ q: q[0], answers: q[1], meet: q[2] })), ideas: hi.ideas,
+    topics: topics.map(t => t[1]), facts: facts.map(f => say(f.h)),
   },
+  topics: topics.map(t => ({ name: t[0], symbol: t[2] })),
+  facts: facts.map(f => ({ id: f.id, topic: f.t, symbol: f.y, card: f.r, source: f.s, ...say(f.e) })),
   symbols: Object.fromEntries(Object.entries(d.S).map(([k, v]) => [k, path(v)])),
 }, null, 1) + '\n';
 
+// The website shows the long texts and the facts in English.
+const block = `<script id="deep">/* written by scripts/export.mjs from content/ */const DEEP=${JSON.stringify(deep)},TOPICS=${JSON.stringify(topics.map(t => t[0]))},FACTS=${JSON.stringify(facts.map(f => ({ id: f.id, t: f.t, y: f.y, r: f.r, s: f.s, q: f.e[0], a: f.e[1], e: f.e[2], w: f.e[3] })))};</script>`;
+const page = html.replace(/<script id="deep">[\s\S]*?<\/script>/, () => block);
+
 if (process.argv.includes('--check')) {
-  if (readFileSync(out, 'utf8') !== json) { console.error('content.json is out of date. Run: node scripts/export.mjs'); process.exit(1); }
-  console.log('content.json is current');
-} else { writeFileSync(out, json); console.log('content.json written'); }
+  if (readFileSync(out, 'utf8') !== json || page !== html) { console.error('content.json or the website is out of date. Run: node scripts/export.mjs'); process.exit(1); }
+  console.log('content.json and the website are current');
+} else { writeFileSync(out, json); writeFileSync(site, page); console.log('content.json and the website written'); }

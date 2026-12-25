@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
 /** Everything the reader has done. The backup format is the same as the website's. */
 @Immutable
 data class Progress(
-    val read: Set<String> = emptySet(), val fav: Set<String> = emptySet(),
+    val read: Set<String> = emptySet(), val fav: Set<String> = emptySet(), val facts: Set<String> = emptySet(),
     val notes: List<Note> = emptyList(), val done: List<Done> = emptyList(),
     val lit: Set<Int> = emptySet(), val draft: Map<String, String> = emptyMap(),
     val chat: Map<String, List<Msg>> = emptyMap(), val backup: Long = 0, val saved: Long = 0,
@@ -30,18 +30,18 @@ data class Progress(
     fun doneToday(card: String) = done.any { it.card == card && day(it.at) == LocalDate.now() }
 
     fun merge(o: Progress) = copy(
-        read = read + o.read, fav = fav + o.fav, lit = lit + o.lit,
+        read = read + o.read, fav = fav + o.fav, facts = facts + o.facts, lit = lit + o.lit,
         notes = (notes + o.notes).distinct(), done = (done + o.done).distinct(), draft = o.draft + draft,
         chat = (chat.keys + o.chat.keys).associateWith { k -> maxOf(chat[k].orEmpty(), o.chat[k].orEmpty(), compareBy { it.size }) },
     )
 
     fun summary(): String {
         fun n(c: Int, w: String) = "$c $w${if (c == 1) "" else "s"}"
-        return listOf(n(read.size, "card") + " read", "${fav.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
+        return listOf(n(read.size, "card") + " read", "${fav.size + facts.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
     }
 
     fun json(): JSONObject = JSONObject()
-        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList()))
+        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList())).put("facts", JSONArray(facts.toList()))
         .put("notes", JSONArray(notes.map { JSONObject().put("card", it.card).put("t", it.at).put("text", it.text) }))
         .put("done", JSONArray(done.map { JSONObject().put("card", it.card).put("t", it.at) }))
         .put("draft", JSONObject(draft)).put("backup", backup).put("saved", saved)
@@ -60,10 +60,10 @@ data class Progress(
                 m.keys().asSequence().filter { it in known }.mapNotNull { id -> f(m, id)?.let { id to it } }.toMap()
             }.orEmpty()
             return Progress(
-                ids("read"), ids("fav"),
+                ids("read"), ids("fav"), list("facts").filterIsInstance<String>().filter { it.matches(Regex("f\\d{1,3}")) }.toSet(),
                 entries("notes").map { Note(it.getString("card"), it.optString("text").take(4000), it.getLong("t")) },
                 entries("done").map { Done(it.getString("card"), it.getLong("t")) },
-                list("lit").mapNotNull { (it as? Number)?.toInt() }.filter { it in 0..5 }.toSet(),
+                list("lit").mapNotNull { (it as? Number)?.toInt() }.filter { it in 0..7 }.toSet(),
                 map("draft") { m, id -> m.optString(id).take(2000) },
                 map("chat") { m, id ->
                     m.optJSONArray(id)?.let { a ->

@@ -45,7 +45,7 @@ import java.text.Normalizer
 @Composable
 fun Journey(m: AppModel, p: Progress, go: (String) -> Unit) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
     item { TopLine("Journey", m.droneOn, m::toggleDrone) { go("settings") } }
-    item { Text("Six places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
+    item { Text("Eight places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
     itemsIndexed(m.content.places, key = { _, x -> x.name }) { i, place ->
         val cards = remember(i, m.content) { m.content.inPlace(i) }
         val n = cards.count { it.id in p.read }
@@ -72,10 +72,10 @@ private fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).repl
 fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     var find by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
-    val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
+    val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.depth.simple, c.depth.words.toString(), c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
     val stories = filter == "Stories"
     val word = plain(find.trim())
-    val found = remember(word, filter, p.fav, m.content) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.group == filter)) && word in t }.map { it.first } }
+    val found = remember(word, filter, p.fav, m.content) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.isIn(filter))) && word in t }.map { it.first } }
     val tales = remember(word, filter, m.content) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
     val focus = LocalFocusManager.current
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -86,7 +86,7 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
                 leadingIcon = { Glyph(Icons.SEARCH, tones.soft, Modifier.size(22.dp)) }, trailingIcon = if (find.isEmpty()) null else ({ RoundButton(Icons.CLOSE, "Clear search", back = Color.Transparent) { find = "" } }),
                 singleLine = true, shape = CircleShape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }, colors = fieldColors())
         }
-        item(span = whole) { Bleed { Pills(listOf("All", "Saved", "Stories", "Gita", "Upanishads", "World"), filter) { filter = it } } }
+        item(span = whole) { Bleed { Pills(listOf("All", "Saved", "Stories", "Gita", "Upanishads", "Ashtavakra", "Lao Tzu", "World"), filter) { filter = it } } }
         items(tales, key = { "t${it.index}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "tale" }) { (i, t) -> TaleCard(m, i, Modifier.fillMaxWidth()) { go("tale/$i") } }
         items(found, key = { it.id }, contentType = { "card" }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier, if (stories) c.story.title else c.title) { go(if (stories) "card/${c.id}/1" else "card/${c.id}") } }
         if (found.isEmpty() && tales.isEmpty()) item(span = whole) { Text(if (filter == "Saved" && word.isEmpty()) "Nothing saved yet. Tap the heart on any card to keep it here." else "No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
