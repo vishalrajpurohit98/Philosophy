@@ -1,0 +1,115 @@
+package io.github.vishalrajpurohit98.ashvattha
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import kotlin.concurrent.thread
+
+/** Uses the app the way a reader does. Each step also saves a picture to build/shots. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w392dp-h850dp-420dpi")
+class ScreensTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    private fun shot(name: String) {
+        // Pictures load on another thread, which the test clock does not know about.
+        repeat(6) { Thread.sleep(60); ui.waitForIdle() }
+        val b = ui.runOnUiThread { ui.activity.window.decorView.let { v -> Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) } } }
+        File("build/shots").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
+    }
+    private fun text(t: String) = ui.onAllNodesWithText(t, substring = true).onFirst()
+    private fun tap(t: String) = ui.onAllNodes(hasText(t) and hasClickAction()).onLast().performClick()
+    private fun SemanticsNodeInteraction.there() = apply { assertExists() }
+    private fun back() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
+    private fun icon(d: String) = ui.onNodeWithContentDescription(d)
+
+    @Test fun walkThroughTheApp() {
+        text("What is on your mind?").there(); shot("01-today")
+        tap("Anger"); shot("02-anger")
+        ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); shot("03-turned")
+        tap("Read more"); icon("Ask about this card").there(); shot("04-card")
+        tap("Story"); shot("05-story"); tap("Views"); shot("06-views"); tap("Practice"); ui.waitForIdle(); tap("I did this"); text("Done today").there(); shot("07-practice")
+        tap("Reflect"); ui.waitForIdle(); tap("Grow a leaf"); text("Write a line first.").there()
+        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("I waited before replying."); tap("Grow a leaf"); shot("08-reflect")
+        icon("Save this card").performClick(); icon("Remove from saved").there()
+        back(); text("What is on your mind?").there()
+        tap("Tree"); text("2 leaves").there(); text("I waited before replying.").there(); shot("09-tree")
+        tap("Journey"); text("of 5 read").there(); shot("10-journey")
+        tap("Explore"); shot("11-explore")
+        tap("Cards"); shot("12-cards"); tap("Saved"); shot("13-saved"); tap("Stories"); shot("14-stories")
+        ui.onNode(hasSetTextAction()).performTextInput("mustard"); text("The mustard seed").there().performClick(); text("begs for medicine").there(); back()
+        icon("Clear search").performClick(); ui.onNode(hasSetTextAction()).performTextInput("zzzz"); text("No card matches").there()
+        back(); text("What is on your mind?").there()
+    }
+
+    @Test fun picturesStoriesAndThemes() {
+        tap("Explore"); text("The boy who questioned Death").performClick(); shot("15-tale")
+        repeat(4) { tap("Next"); ui.waitForIdle() }; tap("Open its card"); text("Good or pleasant").there(); back()
+        text("Picture stories").there()
+        icon("Settings").performClick(); shot("16-settings"); tap("Dark"); shot("17-dark-settings")
+        ui.onAllNodes(hasText("Copy as text") and hasClickAction()).onFirst().performScrollTo().performClick(); ui.waitForIdle()
+        back(); shot("18-dark-explore"); tap("Today"); shot("19-dark-today"); tap("Tree"); shot("20-dark-tree")
+        ui.activityRule.scenario.recreate(); text("Your tree").there()
+    }
+
+    /** A small server on this computer stands in for the AI provider. */
+    @Test fun askingAQuestion() {
+        var asked = ""; var code = 200
+        val server = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        thread(isDaemon = true) {
+            while (!server.isClosed) try {
+                server.accept().use { s ->
+                    val r = s.getInputStream().bufferedReader(); val first = r.readLine(); var size = 0
+                    while (true) { val l = r.readLine(); if (l.isNullOrEmpty()) break; if (l.startsWith("Content-Length", true)) size = l.substringAfter(":").trim().toInt() }
+                    val status: Int; val body: String
+                    if ("/models" in first) { status = 200; body = """{"data":[{"id":"small-llama","created":1790000000},{"id":"tts-1","created":1}]}""" } else {
+                        val sent = StringBuilder(); var bytes = 0
+                        while (bytes < size) { val c = r.read().toChar(); sent.append(c); bytes += c.toString().toByteArray().size }
+                        asked = sent.toString(); status = code
+                        body = if (code == 200) "data: {\"choices\":[{\"delta\":{\"content\":\"It means **do the work**\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\".\\n- Let the result be.\"}}]}\n\ndata: [DONE]\n\n" else """{"error":{"message":"slow down"}}"""
+                    }
+                    val b = body.toByteArray()
+                    s.getOutputStream().apply { write("HTTP/1.1 $status X\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(b); flush() }
+                }
+            } catch (e: java.io.IOException) { /* closed */ }
+        }
+        try {
+            icon("Settings").performClick()
+            ui.onAllNodes(hasText("Other") and hasClickAction()).onFirst().performScrollTo().performClick()
+            ui.onNode(hasSetTextAction() and hasText("Address")).performScrollTo().performTextInput("http://127.0.0.1:${server.localPort}/v1")
+            ui.onNode(hasText("Fetch latest models") and hasClickAction()).performScrollTo().performClick()
+            ui.waitUntil(8000) { ui.onAllNodesWithText("Found 1 models", substring = true).fetchSemanticsNodes().isNotEmpty() }; shot("21-models")
+            back(); tap("Cards"); ui.waitForIdle(); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick(); icon("Ask about this card").performClick(); shot("22-chat-empty")
+            tap("Explain this simply")
+            ui.waitUntil(8000) { ui.onAllNodesWithText("Let the result be", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            check("Act, then let go" in asked && "Explain this simply" in asked); shot("23-chat")
+            code = 429; ui.onNode(hasSetTextAction()).performTextInput("And then?"); icon("Send").performClick()
+            ui.waitUntil(8000) { ui.onAllNodesWithText("You have reached", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNode(hasSetTextAction() and hasText("And then?")).assertExists(); shot("24-chat-error")
+        } finally { server.close() }
+    }
+}

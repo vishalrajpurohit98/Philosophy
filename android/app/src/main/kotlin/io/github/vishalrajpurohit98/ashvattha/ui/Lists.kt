@@ -1,0 +1,107 @@
+package io.github.vishalrajpurohit98.ashvattha.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import io.github.vishalrajpurohit98.ashvattha.AppModel
+import io.github.vishalrajpurohit98.ashvattha.Progress
+import java.text.Normalizer
+
+@Composable
+fun Journey(m: AppModel, p: Progress, go: (String) -> Unit) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+    item { TopLine("Journey", m.droneOn, m::toggleDrone) { go("settings") } }
+    item { Text("Six places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
+    itemsIndexed(m.content.places, key = { _, x -> x.name }) { i, place ->
+        val cards = remember(i) { m.content.inPlace(i) }
+        val n = cards.count { it.id in p.read }
+        Column(Modifier.padding(top = 22.dp)) {
+            Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Round).landscape(cards[2].art, low = true).heightIn(min = 170.dp), Alignment.BottomStart) {
+                Column(Modifier.padding(20.dp), Arrangement.spacedBy(6.dp)) {
+                    Heading(place.name, color = Color.White)
+                    Text(place.about, color = Color.White.copy(alpha = .92f), style = Type.label)
+                    Bar(n / 5f, Modifier.padding(top = 6.dp), Color.White.copy(alpha = .3f), Color.White)
+                    Text(if (n == 5) "Lit" else "$n of 5 read", color = Color.White, style = Type.small)
+                }
+            }
+            LazyRow(Modifier.padding(top = 12.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(cards, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier.width(136.dp), style = Type.heading.copy(fontSize = Type.body.fontSize, lineHeight = Type.small.lineHeight)) { go("card/${c.id}") } }
+            }
+        }
+    }
+}
+
+private val marks = Regex("[\\u0300-\\u036f]")
+private fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
+
+@Composable
+fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
+    var find by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf("All") }
+    val index = remember { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
+    val stories = filter == "Stories"
+    val word = plain(find.trim())
+    val found = remember(word, filter, p.fav) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.group == filter)) && word in t }.map { it.first } }
+    val tales = remember(word, filter) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
+    val focus = LocalFocusManager.current
+    LazyVerticalGrid(GridCells.Adaptive(148.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
+        item(span = whole) { Bleed { TopLine("Cards", m.droneOn, m::toggleDrone) { go("settings") } } }
+        item(span = whole) {
+            OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth(), textStyle = Type.body, placeholder = { Text("Search a word, verse or idea", color = tones.soft, style = Type.body) },
+                leadingIcon = { Glyph(Icons.SEARCH, tones.soft, Modifier.size(22.dp)) }, trailingIcon = if (find.isEmpty()) null else ({ RoundButton(Icons.CLOSE, "Clear search", back = Color.Transparent) { find = "" } }),
+                singleLine = true, shape = CircleShape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }, colors = fieldColors())
+        }
+        item(span = whole) { Bleed { Pills(listOf("All", "Saved", "Stories", "Gita", "Upanishads", "World"), filter) { filter = it } } }
+        items(tales, key = { "t${it.index}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "tale" }) { (i, t) -> TaleCard(m, i, Modifier.fillMaxWidth()) { go("tale/$i") } }
+        items(found, key = { it.id }, contentType = { "card" }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier, if (stories) c.story.title else c.title) { go(if (stories) "card/${c.id}/1" else "card/${c.id}") } }
+        if (found.isEmpty() && tales.isEmpty()) item(span = whole) { Text(if (filter == "Saved" && word.isEmpty()) "Nothing saved yet. Tap the heart on any card to keep it here." else "No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
+    }
+}
+
+@Composable
+fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = tones.surface, unfocusedContainerColor = tones.surface, focusedBorderColor = tones.ink, unfocusedBorderColor = tones.line,
+    focusedTextColor = tones.ink, unfocusedTextColor = tones.ink, cursorColor = tones.accent,
+)
+
+/** Lets a row use the full width of the screen inside a grid with side padding. */
+@Composable
+private fun Bleed(content: @Composable () -> Unit) = androidx.compose.ui.layout.Layout(content) { l, c ->
+    val more = 40.dp.roundToPx(); val x = l.first().measure(c.copy(minWidth = 0, maxWidth = c.maxWidth + more))
+    layout(c.maxWidth, x.height) { x.place(-more / 2, 0) }
+}

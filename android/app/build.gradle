@@ -1,4 +1,8 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
 
 // The workflow passes these in. A local build without them is signed with the debug key.
 def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
@@ -12,10 +16,8 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = build
-        versionName = "1.0.${build}"
+        versionName = "2.0.${build}"
     }
-    // The app shows the same page as the website, so there is one copy of it.
-    sourceSets { main { assets.srcDirs = ['../../site'] } }
     signingConfigs {
         if (keystore) {
             release {
@@ -27,10 +29,34 @@ android {
         }
     }
     buildTypes {
-        release { signingConfig = keystore ? signingConfigs.release : signingConfigs.debug }
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig = keystore ? signingConfigs.release : signingConfigs.debug
+        }
     }
+    buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    testOptions { unitTests { includeAndroidResources = true } }
+}
+
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.10.01')
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.4'
+
+    testImplementation platform('androidx.compose:compose-bom:2025.10.01')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
 }

@@ -1,0 +1,2893 @@
+{
+ "cards": [
+  {
+   "id": "g247",
+   "place": 0,
+   "source": "g",
+   "symbol": "bow",
+   "title": "Act, then let go",
+   "ref": "Bhagavad Gita 2.47",
+   "original": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
+   "lang": "sa",
+   "translit": "karmaṇy evādhikāras te mā phaleṣu kadācana",
+   "meaning": "Your claim is on the action alone, never on its fruits.",
+   "why": "Arjuna is frozen by what might happen. Krishna moves his attention from the outcome, which depends on many things, to the deed in front of him. The same verse goes on to warn against doing nothing.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "Acting without craving clears the mind, and a clear mind is ready for self-knowledge."
+    ],
+    [
+     "Ramanuja (Vishishtadvaita)",
+     "Do the work as worship and leave its fruit with God, the real enjoyer of all action."
+    ],
+    [
+     "Madhva (Dvaita)",
+     "The soul acts, but always in dependence on Vishnu, who alone gives results."
+    ]
+   ],
+   "now": "You sent in the exam or the job application. Refreshing the page all evening won’t change it.",
+   "practice": "Choose one task. Give it 20 careful minutes without checking how it will be received.",
+   "moods": [
+    "Worry",
+    "Overwhelm"
+   ],
+   "story": {
+    "title": "The eye of the bird",
+    "from": "Mahabharata, Adi Parva",
+    "text": "Drona sets a wooden bird high in a tree and calls his students one by one. “What do you see?” “The tree, the branches, my brothers, the bird,” they say, and he sends each of them away. Arjuna draws his bow. “I see only the bird’s eye.” “Not the tree?” “No.” “Then shoot.” He thinks of no prize and no audience. Years later, on the battlefield, he will need Krishna to remind him of what his hands once knew.",
+    "tale": 1
+   },
+   "art": {
+    "sky": [
+     "#ffc27a",
+     "#f4714f",
+     "#a3243f"
+    ],
+    "sun": [
+     24,
+     40.8,
+     15.2,
+     "#fff0c9"
+    ],
+    "deep": "#5c1230",
+    "ink": [
+     "#e2553f",
+     "#b92f43",
+     "#7f1a37"
+    ],
+    "layers": [
+     [
+      "M-5 82.8C0 65.8 18 65.8 36 82.8S78 94.7 105 74.3V145H-5Z",
+      "#e2553f",
+      1
+     ],
+     [
+      "M20 145C30 118 44 104 62 80.2C70 96 90 104 105 106V145Z",
+      "#b92f43",
+      1
+     ],
+     [
+      "M-5 110C30 101 48 101 66 110S93 116.3 105 105.5V145H-5Z",
+      "#7f1a37",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g335",
+   "place": 0,
+   "source": "g",
+   "symbol": "path",
+   "title": "Your own path",
+   "ref": "Bhagavad Gita 3.35",
+   "original": "श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात्",
+   "lang": "sa",
+   "translit": "śreyān svadharmo viguṇaḥ paradharmāt svanuṣṭhitāt",
+   "meaning": "Better your own duty done imperfectly than another’s done well.",
+   "why": "Arjuna is tempted to walk away and live as a wandering monk. Krishna says a borrowed life, however polished, does not fit. Growth starts from the responsibilities that are really yours.",
+   "views": [
+    [
+     "Traditional reading",
+     "Svadharma was tied to one’s social class and stage of life."
+    ],
+    [
+     "Modern reading",
+     "Aurobindo and others read it as the law of one’s own inner nature, not birth."
+    ],
+    [
+     "Critics",
+     "Ambedkar argued that the Gita’s idea of duty helped to defend caste. It is a debate worth knowing."
+    ]
+   ],
+   "now": "A friend’s career looks perfect online, and yours suddenly feels small.",
+   "practice": "Write down one thing that is truly yours to do this week. Do its first step.",
+   "moods": [
+    "Envy",
+    "Confusion"
+   ],
+   "story": {
+    "title": "Why were you not Zusya?",
+    "from": "Hasidic tale, retold by Martin Buber",
+    "text": "Rabbi Zusya is old, and his students find him in tears. “Are you afraid that God will ask why you were not Moses?” they say. “No,” he answers. “I have no fear of that question. In the coming world they will not ask me, ‘Why were you not Moses?’ They will ask me, ‘Why were you not Zusya?’”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffc27a",
+     "#f4714f",
+     "#a3243f"
+    ],
+    "sun": [
+     37,
+     48.6,
+     13.4,
+     "#fff0c9"
+    ],
+    "deep": "#5c1230",
+    "ink": [
+     "#e2553f",
+     "#b92f43",
+     "#7f1a37"
+    ],
+    "layers": [
+     [
+      "M-5 83.1C6 66.1 24 66.1 42 83.1S81 95 105 74.6V145H-5Z",
+      "#e2553f",
+      1
+     ],
+     [
+      "M29 145C39 118 50 104 66 80.2C73 96 90 104 105 106V145Z",
+      "#b92f43",
+      1
+     ],
+     [
+      "M-5 110C22 101 40 101 58 110S89 116.3 105 105.5V145H-5Z",
+      "#7f1a37",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g308",
+   "place": 0,
+   "source": "g",
+   "symbol": "wheel",
+   "title": "Better to act",
+   "ref": "Bhagavad Gita 3.8",
+   "original": "नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः",
+   "lang": "sa",
+   "translit": "niyataṁ kuru karma tvaṁ karma jyāyo hy akarmaṇaḥ",
+   "meaning": "Do the work that is yours to do. Action is better than inaction.",
+   "why": "Krishna adds that even keeping the body alive needs action. Avoiding everything is not peace. It is only another choice, with its own results.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "Work is right for the seeker who does not yet have knowledge. Knowledge itself is beyond action."
+    ],
+    [
+     "Tilak",
+     "In his Gita Rahasya, energetic and selfless action is the book’s main message, even for the wise."
+    ]
+   ],
+   "now": "The list is so long that you scroll your phone instead of starting.",
+   "practice": "Pick the smallest useful task on your list and finish it before anything else.",
+   "moods": [
+    "Overwhelm",
+    "Low energy"
+   ],
+   "story": {
+    "title": "The butcher who taught a monk",
+    "from": "Vyadha Gita, Mahabharata, Vana Parva",
+    "text": "Kaushika, a proud young ascetic, is told to learn dharma from a butcher in Mithila. He is shocked to find the man selling meat in a noisy market. The butcher takes him home, cares for his aged parents first, and then teaches. “This work came to me. I do it honestly, harm no one by deceit, and serve those who depend on me.” Kaushika remembers his own old parents, whom he left behind, and goes home to them.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffc27a",
+     "#f4714f",
+     "#a3243f"
+    ],
+    "sun": [
+     50,
+     44.4,
+     11.6,
+     "#fff0c9"
+    ],
+    "deep": "#5c1230",
+    "ink": [
+     "#e2553f",
+     "#b92f43",
+     "#7f1a37"
+    ],
+    "layers": [
+     [
+      "M-5 83.4C12 66.4 30 66.4 48 83.4S84 95.3 105 74.9V145H-5Z",
+      "#e2553f",
+      1
+     ],
+     [
+      "M38 145C48 118 56 104 70 80.1C76 96 90 104 105 106V145Z",
+      "#b92f43",
+      1
+     ],
+     [
+      "M-5 110C14 101 32 101 50 110S85 116.3 105 105.5V145H-5Z",
+      "#7f1a37",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g250",
+   "place": 0,
+   "source": "g",
+   "symbol": "pot",
+   "title": "Skill in action",
+   "ref": "Bhagavad Gita 2.50",
+   "original": "योगः कर्मसु कौशलम्",
+   "lang": "sa",
+   "translit": "yogaḥ karmasu kauśalam",
+   "meaning": "Yoga is skill in action.",
+   "why": "The skill here is more than technique. It is working with full care while staying inwardly free, so that success does not inflate you and failure does not crush you.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "The skill is evenness of mind. Work that would normally bind you loses its power to do so."
+    ],
+    [
+     "An echo in Zen",
+     "Later Zen writing also treats plain tasks, such as cooking, as full practice when done with attention."
+    ]
+   ],
+   "now": "You’re washing dishes while planning tomorrow and replaying yesterday.",
+   "practice": "Do one ordinary job today slowly and well, as if it were the only one.",
+   "moods": [
+    "Low energy",
+    "Worry"
+   ],
+   "story": {
+    "title": "The cook and his knife",
+    "from": "Zhuangzi, chapter 3",
+    "text": "Cook Ding cuts up an ox for a lord, and his blade moves as if in a dance. The lord praises his technique. “I care about the Way, which goes beyond technique,” says the cook. “A poor cook changes his knife every month because he hacks. I have used mine for nineteen years. There are spaces between the joints, and I let the blade go where there is room.” At the hard places he slows down, looks closely and barely moves.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffc27a",
+     "#f4714f",
+     "#a3243f"
+    ],
+    "sun": [
+     63,
+     40.2,
+     14.8,
+     "#fff0c9"
+    ],
+    "deep": "#5c1230",
+    "ink": [
+     "#e2553f",
+     "#b92f43",
+     "#7f1a37"
+    ],
+    "layers": [
+     [
+      "M-5 83.7C18 66.7 36 66.7 54 83.7S87 95.6 105 75.2V145H-5Z",
+      "#e2553f",
+      1
+     ],
+     [
+      "M47 145C57 118 62 104 74 80C79 96 90 104 105 106V145Z",
+      "#b92f43",
+      1
+     ],
+     [
+      "M-5 110C6 101 24 101 42 110S81 116.3 105 105.5V145H-5Z",
+      "#7f1a37",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g605",
+   "place": 0,
+   "source": "g",
+   "symbol": "rise",
+   "title": "Lift yourself",
+   "ref": "Bhagavad Gita 6.5",
+   "original": "उद्धरेदात्मनात्मानं नात्मानमवसादयेत्",
+   "lang": "sa",
+   "translit": "uddhared ātmanātmānaṁ nātmānam avasādayet",
+   "meaning": "Raise yourself by yourself. Do not let yourself sink.",
+   "why": "The verse goes on to say that the self can be its own friend or its own enemy. The mind that pulls you down is the same mind that can be trained to lift you.",
+   "views": [
+    [
+     "Many commentators",
+     "The first “self” is the mind, and the second is the person it lifts or lowers."
+    ],
+    [
+     "An echo in Buddhism",
+     "The Dhammapada (verse 160) says that one is one’s own refuge."
+    ]
+   ],
+   "now": "One mistake at work, and the voice in your head will not stop.",
+   "practice": "Say to yourself what you would say to a close friend in the same place.",
+   "moods": [
+    "Low energy",
+    "Loneliness"
+   ],
+   "story": {
+    "title": "The robber who became a poet",
+    "from": "Later legend about Valmiki",
+    "text": "A robber stops the sage Narada on a forest road. Narada asks him, “Will your family share the guilt of what you do for them?” The robber runs home to ask. Each of them says no. Shaken, he sits down to repeat a sacred name, and he sits so long that an anthill, valmika, grows over him. The man who comes out is Valmiki, who gives the world the Ramayana.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffc27a",
+     "#f4714f",
+     "#a3243f"
+    ],
+    "sun": [
+     76,
+     47.9,
+     13,
+     "#fff0c9"
+    ],
+    "deep": "#5c1230",
+    "ink": [
+     "#e2553f",
+     "#b92f43",
+     "#7f1a37"
+    ],
+    "layers": [
+     [
+      "M-5 84C24 67 42 67 60 84S90 95.9 105 75.5V145H-5Z",
+      "#e2553f",
+      1
+     ],
+     [
+      "M56 145C66 118 68 104 78 84C82 96 90 104 105 106V145Z",
+      "#b92f43",
+      1
+     ],
+     [
+      "M-5 110C-2 101 16 101 34 110S77 116.3 105 105.5V145H-5Z",
+      "#7f1a37",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g214",
+   "place": 1,
+   "source": "g",
+   "symbol": "season",
+   "title": "This too passes",
+   "ref": "Bhagavad Gita 2.14",
+   "original": "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः",
+   "lang": "sa",
+   "translit": "mātrā-sparśās tu kaunteya śītoṣṇa-sukha-duḥkha-dāḥ",
+   "meaning": "Contact with the world brings cold and heat, pleasure and pain. They come and go.",
+   "why": "Krishna compares feelings to seasons. Winter is real, but nobody thinks it will last for ever. The verse ends by asking Arjuna to bear them with patience.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "These pairs belong to the body and senses. The self that knows them does not change."
+    ],
+    [
+     "An echo in Buddhism",
+     "Impermanence, anicca, is a mark of every conditioned thing."
+    ]
+   ],
+   "now": "A bad week starts to feel like a bad life.",
+   "practice": "When a strong feeling comes, name it and add the words “for now”.",
+   "moods": [
+    "Grief",
+    "Worry"
+   ],
+   "story": {
+    "title": "The king’s ring",
+    "from": "Folk tale told in Persian, Turkish and Jewish versions",
+    "text": "A king asks his wise men for one sentence that will steady him in sorrow and in joy. They argue for days. At last they bring him a plain ring with a few words cut into it: “This too will pass.” In a bad year he reads it and takes heart. In a year of victory he reads it again, and he becomes gentle.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#b5f0e6",
+     "#3fb2c4",
+     "#0f5f86"
+    ],
+    "sun": [
+     24,
+     40,
+     15,
+     "#f4fffb"
+    ],
+    "deep": "#083a59",
+    "ink": [
+     "#5cc7d0",
+     "#2690ad",
+     "#0f668b"
+    ],
+    "layers": [
+     [
+      "M-60 68q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0V145H-60Z",
+      "#5cc7d0",
+      0.75
+     ],
+     [
+      "M-49 81q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0V145H-49Z",
+      "#5cc7d0",
+      0.8
+     ],
+     [
+      "M-38 94q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0V145H-38Z",
+      "#2690ad",
+      0.8
+     ],
+     [
+      "M-27 107q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0V145H-27Z",
+      "#2690ad",
+      0.85
+     ],
+     [
+      "M-16 120q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0V145H-16Z",
+      "#0f668b",
+      0.9
+     ],
+     [
+      "M17 73h14M20 78h8",
+      "line",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g248",
+   "place": 1,
+   "source": "g",
+   "symbol": "scale",
+   "title": "Evenness",
+   "ref": "Bhagavad Gita 2.48",
+   "original": "सिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते",
+   "lang": "sa",
+   "translit": "siddhy-asiddhyoḥ samo bhūtvā samatvaṁ yoga ucyate",
+   "meaning": "Be the same in success and failure. This evenness is called yoga.",
+   "why": "This is one of the Gita’s own definitions of yoga: a balanced mind, not a posture. It does not ask you to feel nothing. It asks you not to be thrown about.",
+   "views": [
+    [
+     "Ramanuja (Vishishtadvaita)",
+     "Evenness grows when the work is God’s and not a private project."
+    ],
+    [
+     "An echo in Stoicism",
+     "Epictetus also asks us to meet events with a steady will, whatever they bring."
+    ]
+   ],
+   "now": "Praise makes your day, and one cold comment ruins it.",
+   "practice": "Notice one win and one setback today. Give both the same slow breath.",
+   "moods": [
+    "Worry",
+    "Envy"
+   ],
+   "story": {
+    "title": "The farmer’s horse",
+    "from": "Huainanzi, China, 2nd century BCE",
+    "text": "A farmer’s horse runs away. The neighbours are sorry. “Who knows if it is bad?” says he. It returns with a fine wild horse. The neighbours cheer. “Who knows if it is good?” His son rides the new horse, falls and breaks his leg. “Who knows if it is bad?” Then war comes, and the young men are taken to fight. The boy with the broken leg stays at home.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#b5f0e6",
+     "#3fb2c4",
+     "#0f5f86"
+    ],
+    "sun": [
+     37,
+     40,
+     15,
+     "#f4fffb"
+    ],
+    "deep": "#083a59",
+    "ink": [
+     "#5cc7d0",
+     "#2690ad",
+     "#0f668b"
+    ],
+    "layers": [
+     [
+      "M-53 68q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0V145H-53Z",
+      "#5cc7d0",
+      0.75
+     ],
+     [
+      "M-42 81q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0V145H-42Z",
+      "#5cc7d0",
+      0.8
+     ],
+     [
+      "M-31 94q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0V145H-31Z",
+      "#2690ad",
+      0.8
+     ],
+     [
+      "M-20 107q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0V145H-20Z",
+      "#2690ad",
+      0.85
+     ],
+     [
+      "M-59 120q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0V145H-59Z",
+      "#0f668b",
+      0.9
+     ],
+     [
+      "M30 73h14M33 78h8",
+      "line",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g263",
+   "place": 1,
+   "source": "g",
+   "symbol": "flame",
+   "title": "How anger works",
+   "ref": "Bhagavad Gita 2.63",
+   "original": "क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः",
+   "lang": "sa",
+   "translit": "krodhād bhavati sammohaḥ sammohāt smṛti-vibhramaḥ",
+   "meaning": "From anger comes delusion, and from delusion, a confused memory.",
+   "why": "Verses 62 and 63 trace a chain: dwelling on a thing, attachment, desire, anger, delusion, lost memory, lost judgement, ruin. The gift of a chain is that you can break it early.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "The lost memory is of what scripture and teachers have taught us."
+    ],
+    [
+     "An echo in Stoicism",
+     "Seneca’s essay On Anger advises delay as the greatest remedy."
+    ]
+   ],
+   "now": "You typed the angry reply. Your thumb is over the send button.",
+   "practice": "Wait for ten breaths before one reply today. Then read it again.",
+   "moods": [
+    "Anger"
+   ],
+   "story": {
+    "title": "The gates of hell",
+    "from": "Zen story about Hakuin",
+    "text": "A samurai asks the master Hakuin, “Are heaven and hell real?” “Who are you?” says Hakuin. “A samurai.” “You? You look like a beggar.” The warrior’s hand flies to his sword, and he half draws it. “Here open the gates of hell,” says Hakuin quietly. The samurai understands. He puts back the sword and bows. “Here,” says Hakuin, “open the gates of heaven.”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#b5f0e6",
+     "#3fb2c4",
+     "#0f5f86"
+    ],
+    "sun": [
+     50,
+     40,
+     15,
+     "#f4fffb"
+    ],
+    "deep": "#083a59",
+    "ink": [
+     "#5cc7d0",
+     "#2690ad",
+     "#0f668b"
+    ],
+    "layers": [
+     [
+      "M-46 68q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0V145H-46Z",
+      "#5cc7d0",
+      0.75
+     ],
+     [
+      "M-35 81q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0V145H-35Z",
+      "#5cc7d0",
+      0.8
+     ],
+     [
+      "M-24 94q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0V145H-24Z",
+      "#2690ad",
+      0.8
+     ],
+     [
+      "M-13 107q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0V145H-13Z",
+      "#2690ad",
+      0.85
+     ],
+     [
+      "M-52 120q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0V145H-52Z",
+      "#0f668b",
+      0.9
+     ],
+     [
+      "M43 73h14M46 78h8",
+      "line",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g270",
+   "place": 1,
+   "source": "g",
+   "symbol": "wave",
+   "title": "Like the ocean",
+   "ref": "Bhagavad Gita 2.70",
+   "original": "आपूर्यमाणमचलप्रतिष्ठं समुद्रमापः प्रविशन्ति यद्वत्",
+   "lang": "sa",
+   "translit": "āpūryamāṇam acala-pratiṣṭhaṁ samudram āpaḥ praviśanti yadvat",
+   "meaning": "Rivers pour into the ocean, yet it stays full and unmoved. So desires enter the person at peace.",
+   "why": "The verse does not say that desires stop flowing in. It describes a mind deep enough to receive them without flooding. Peace is a matter of depth, not of a dry riverbed.",
+   "views": [
+    [
+     "Ramanuja (Vishishtadvaita)",
+     "The sage is content in the vision of the self, so sense objects cause no disturbance."
+    ],
+    [
+     "Shankara (Advaita)",
+     "Desires dissolve in the one who knows the self, as rivers do in the sea."
+    ]
+   ],
+   "now": "Every advert tells you what you’re missing.",
+   "practice": "Wait for one day before you buy something you want. Watch the wanting change.",
+   "moods": [
+    "Envy",
+    "Anger"
+   ],
+   "story": {
+    "title": "The king who borrowed youth",
+    "from": "Mahabharata, Adi Parva",
+    "text": "King Yayati is cursed with sudden old age, but he still burns for pleasure. His youngest son Puru gives him his own youth. The king enjoys everything he ever wanted for a thousand years. Then he comes back. “Desire is not calmed by enjoying,” he says. “It grows, like a fire fed with butter.” He returns the youth to his son, takes back his old age and walks to the forest in peace.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#b5f0e6",
+     "#3fb2c4",
+     "#0f5f86"
+    ],
+    "sun": [
+     63,
+     40,
+     15,
+     "#f4fffb"
+    ],
+    "deep": "#083a59",
+    "ink": [
+     "#5cc7d0",
+     "#2690ad",
+     "#0f668b"
+    ],
+    "layers": [
+     [
+      "M-39 68q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0V145H-39Z",
+      "#5cc7d0",
+      0.75
+     ],
+     [
+      "M-28 81q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0V145H-28Z",
+      "#5cc7d0",
+      0.8
+     ],
+     [
+      "M-17 94q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0V145H-17Z",
+      "#2690ad",
+      0.8
+     ],
+     [
+      "M-56 107q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0V145H-56Z",
+      "#2690ad",
+      0.85
+     ],
+     [
+      "M-45 120q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0V145H-45Z",
+      "#0f668b",
+      0.9
+     ],
+     [
+      "M56 73h14M59 78h8",
+      "line",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g635",
+   "place": 1,
+   "source": "g",
+   "symbol": "steps",
+   "title": "Practice and release",
+   "ref": "Bhagavad Gita 6.35",
+   "original": "अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते",
+   "lang": "sa",
+   "translit": "abhyāsena tu kaunteya vairāgyeṇa ca gṛhyate",
+   "meaning": "The restless mind is held by practice and by letting go.",
+   "why": "Arjuna complains that the mind is as hard to hold as the wind. Krishna agrees that it is hard. He then gives two tools that work together: steady repetition and less clinging.",
+   "views": [
+    [
+     "An echo in Patanjali",
+     "Yoga Sutra 1.12 names the same pair, practice and dispassion."
+    ],
+    [
+     "Shankara (Advaita)",
+     "Practice is returning to one steady thought. Dispassion comes from seeing the flaws in what we chase."
+    ]
+   ],
+   "now": "You sit to meditate, and in 30 seconds you’re planning dinner.",
+   "practice": "Sit for five minutes. Each time the mind wanders, return. The return is the practice.",
+   "moods": [
+    "Overwhelm",
+    "Confusion"
+   ],
+   "story": {
+    "title": "The strings of the veena",
+    "from": "Sona Sutta, Anguttara Nikaya 6.55",
+    "text": "Sona walks in meditation until his feet bleed, and still his mind is not free. He thinks of giving up. The Buddha asks, “When you played the veena, could you make music with the strings too tight?” “No.” “Too loose?” “No.” “And when they were tuned just right?” “Then it sang.” “So it is with effort.” Sona tunes his practice, and in time he reaches the goal.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#b5f0e6",
+     "#3fb2c4",
+     "#0f5f86"
+    ],
+    "sun": [
+     76,
+     40,
+     15,
+     "#f4fffb"
+    ],
+    "deep": "#083a59",
+    "ink": [
+     "#5cc7d0",
+     "#2690ad",
+     "#0f668b"
+    ],
+    "layers": [
+     [
+      "M-32 68q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0q12.5 -5 25 0t25 0V145H-32Z",
+      "#5cc7d0",
+      0.75
+     ],
+     [
+      "M-21 81q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0q12.5 -6.2 25 0t25 0V145H-21Z",
+      "#5cc7d0",
+      0.8
+     ],
+     [
+      "M-60 94q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0q12.5 -7.4 25 0t25 0V145H-60Z",
+      "#2690ad",
+      0.8
+     ],
+     [
+      "M-49 107q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0q12.5 -8.6 25 0t25 0V145H-49Z",
+      "#2690ad",
+      0.85
+     ],
+     [
+      "M-38 120q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0q12.5 -9.8 25 0t25 0V145H-38Z",
+      "#0f668b",
+      0.9
+     ],
+     [
+      "M69 73h14M72 78h8",
+      "line",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tat",
+   "place": 2,
+   "source": "u",
+   "symbol": "salt",
+   "title": "You are that",
+   "ref": "Chandogya Upanishad 6.8.7",
+   "original": "तत् त्वम् असि श्वेतकेतो",
+   "lang": "sa",
+   "translit": "tat tvam asi śvetaketo",
+   "meaning": "You are that, Shvetaketu.",
+   "why": "Uddalaka teaches his son through seeds, rivers and salt in water. Each shows a subtle essence that is everywhere yet cannot be seen. Then he says that this essence is what you are.",
+   "views": [
+    [
+     "Advaita",
+     "Full identity. Strip away body and mind, and your self is Brahman."
+    ],
+    [
+     "Vishishtadvaita",
+     "You are a part of Brahman, as the body belongs to the soul: united, not identical."
+    ],
+    [
+     "Dvaita",
+     "Madhva reads the text as “atat tvam asi”, you are not that. The soul depends on God and stays distinct."
+    ]
+   ],
+   "now": "You describe yourself by job, city and age. None of that was true at birth.",
+   "practice": "Look at someone you find difficult and think, once: the same life is in there.",
+   "moods": [
+    "Loneliness",
+    "Anger"
+   ],
+   "story": {
+    "title": "Salt in the water",
+    "from": "Chandogya Upanishad 6.13",
+    "text": "Uddalaka tells his son to drop salt in water and to come back in the morning. The salt has gone. “Sip from the top. The middle. The bottom.” It is salty every time. “You can’t see it, yet it is all here. In the same way, Being is here, though you do not see it. You are that, Shvetaketu.”",
+    "tale": 2
+   },
+   "art": {
+    "sky": [
+     "#e3f1a6",
+     "#6dbb74",
+     "#17694a"
+    ],
+    "sun": [
+     24,
+     46.6,
+     12.2,
+     "#fdffe0"
+    ],
+    "deep": "#0a3b30",
+    "ink": [
+     "#8ccb82",
+     "#3f9862",
+     "#176449"
+    ],
+    "layers": [
+     [
+      "M-5 74C2 62 20 62 38 74S79 82.4 105 68V145H-5Z",
+      "#8ccb82",
+      1
+     ],
+     [
+      "M0.4 49.5C7.1 67.2 7.1 86.7 0.4 90.4C-6.3 86.7 -6.3 67.2 0.4 49.5ZM-0.3 77.4h1.4V100h-1.4ZM19.1 50.3C25.7 67.6 25.7 86.9 19.1 90.5C12.5 86.9 12.5 67.6 19.1 50.3ZM18.4 77.7h1.4V100h-1.4ZM37.8 61.3C45.1 74.5 45.1 89.1 37.8 91.8C30.4 89.1 30.4 74.5 37.8 61.3ZM37.1 82.1h1.4V100h-1.4ZM57.2 57.1C64.7 71.9 64.7 88.2 57.2 91.3C49.6 88.2 49.6 71.9 57.2 57.1ZM56.5 80.4h1.4V100h-1.4ZM81.7 51.8C89.7 68.6 89.7 87.2 81.7 90.7C73.7 87.2 73.7 68.6 81.7 51.8ZM81 78.3h1.4V100h-1.4ZM94.6 56.8C102.8 71.7 102.8 88.2 94.6 91.3C86.5 88.2 86.5 71.7 94.6 56.8ZM93.9 80.3h1.4V100h-1.4Z",
+      "#3f9862",
+      0.9
+     ],
+     [
+      "M-5 96C12 91 30 91 48 96S84 99.5 105 93.5V145H-5Z",
+      "#3f9862",
+      1
+     ],
+     [
+      "M0.9 66.5C10.1 87.6 10.1 110.9 0.9 115.3C-8.4 110.9 -8.4 87.6 0.9 66.5ZM0.2 99.8h1.4V126h-1.4ZM32.8 59C42.6 83 42.6 109.4 32.8 114.4C23 109.4 23 83 32.8 59ZM32.1 96.8h1.4V126h-1.4ZM71.4 66.8C81 87.8 81 111 71.4 115.4C61.8 111 61.8 87.8 71.4 66.8ZM70.7 99.9h1.4V126h-1.4ZM98.9 59.6C108.3 83.3 108.3 109.5 98.9 114.5C89.6 109.5 89.6 83.3 98.9 59.6ZM98.2 97h1.4V126h-1.4Z",
+      "#176449",
+      1
+     ],
+     [
+      "M-5 120C12 115 30 115 48 120S84 123.5 105 117.5V145H-5Z",
+      "#176449",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "aham",
+   "place": 2,
+   "source": "u",
+   "symbol": "sunm",
+   "title": "I am Brahman",
+   "ref": "Brihadaranyaka Upanishad 1.4.10",
+   "original": "अहं ब्रह्मास्मि",
+   "lang": "sa",
+   "translit": "ahaṁ brahmāsmi",
+   "meaning": "I am Brahman.",
+   "why": "This is not a boast by the everyday ego. It points to the awareness that was there before you had a name. In that sense it is closer to the end of pride.",
+   "views": [
+    [
+     "Advaita",
+     "A direct statement that the true self and the ultimate are one."
+    ],
+    [
+     "Vishishtadvaita",
+     "“I” reaches through the self to God, who is the self of that self."
+    ],
+    [
+     "Dvaita",
+     "It cannot mean equality. The words praise or point to the Lord within."
+    ]
+   ],
+   "now": "You feel too small for the room you have walked into.",
+   "practice": "Sit quietly and ask, “What is aware of this thought?” Do not hurry to answer.",
+   "moods": [
+    "Loneliness",
+    "Confusion"
+   ],
+   "story": {
+    "title": "The lion among the sheep",
+    "from": "Told by Ramakrishna and Vivekananda",
+    "text": "A lion cub is raised by sheep. It eats grass and bleats, and it runs from every shadow. One day an old lion catches it and drags it, shaking, to a pool. “Look. My face and yours are the same.” The young one looks for a long time. Then a sound rises in its chest that it has never made before. It roars, and the bleating is over.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#e3f1a6",
+     "#6dbb74",
+     "#17694a"
+    ],
+    "sun": [
+     37,
+     42.3,
+     15.3,
+     "#fdffe0"
+    ],
+    "deep": "#0a3b30",
+    "ink": [
+     "#8ccb82",
+     "#3f9862",
+     "#176449"
+    ],
+    "layers": [
+     [
+      "M-5 74C9 62 27 62 45 74S82.5 82.4 105 68V145H-5Z",
+      "#8ccb82",
+      1
+     ],
+     [
+      "M0.8 49.7C7.4 67.3 7.4 86.7 0.8 90.4C-5.8 86.7 -5.8 67.3 0.8 49.7ZM0.1 77.5h1.4V100h-1.4ZM23.5 51.3C30.7 68.3 30.7 87.1 23.5 90.6C16.2 87.1 16.2 68.3 23.5 51.3ZM22.8 78.1h1.4V100h-1.4ZM36.4 62C44.3 74.9 44.3 89.2 36.4 91.9C28.6 89.2 28.6 74.9 36.4 62ZM35.7 82.4h1.4V100h-1.4ZM60.5 60.2C68.8 73.8 68.8 88.8 60.5 91.7C52.2 88.8 52.2 73.8 60.5 60.2ZM59.8 81.7h1.4V100h-1.4ZM79.3 54.1C87.2 70 87.2 87.6 79.3 91C71.3 87.6 71.3 70 79.3 54.1ZM78.6 79.3h1.4V100h-1.4ZM96.8 52.2C105 68.9 105 87.2 96.8 90.7C88.5 87.2 88.5 68.9 96.8 52.2ZM96.1 78.5h1.4V100h-1.4Z",
+      "#3f9862",
+      0.9
+     ],
+     [
+      "M-5 96C17 91 35 91 53 96S86.5 99.5 105 93.5V145H-5Z",
+      "#3f9862",
+      1
+     ],
+     [
+      "M8.6 64.4C18.3 86.3 18.3 110.5 8.6 115.1C-1 110.5 -1 86.3 8.6 64.4ZM7.9 99h1.4V126h-1.4ZM29.9 64.1C40.5 86.1 40.5 110.4 29.9 115C19.3 110.4 19.3 86.1 29.9 64.1ZM29.2 98.8h1.4V126h-1.4ZM62.8 60.8C74.6 84.1 74.6 109.8 62.8 114.7C51 109.8 51 84.1 62.8 60.8ZM62.1 97.5h1.4V126h-1.4ZM96.6 62.7C107 85.2 107 110.1 96.6 114.9C86.1 110.1 86.1 85.2 96.6 62.7ZM95.9 98.3h1.4V126h-1.4Z",
+      "#176449",
+      1
+     ],
+     [
+      "M-5 120C8 115 26 115 44 120S82 123.5 105 117.5V145H-5Z",
+      "#176449",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "birds",
+   "place": 2,
+   "source": "u",
+   "symbol": "birds",
+   "title": "Two birds",
+   "ref": "Mundaka Upanishad 3.1.1",
+   "original": "द्वा सुपर्णा सयुजा सखाया समानं वृक्षं परिषस्वजाते",
+   "lang": "sa",
+   "translit": "dvā suparṇā sayujā sakhāyā samānaṁ vṛkṣaṁ pariṣasvajāte",
+   "meaning": "Two birds, close friends, sit in the same tree. One eats the fruit. The other only watches.",
+   "why": "One bird tastes sweet and bitter and is pulled along by both. The other looks on in peace. When the first bird notices the second, its sorrow falls away.",
+   "views": [
+    [
+     "Advaita",
+     "The two are finally one. The watcher is what the eater really is."
+    ],
+    [
+     "Vishishtadvaita and Dvaita",
+     "The birds are the soul and God, companions who remain two."
+    ]
+   ],
+   "now": "In the middle of an argument, a part of you is quietly watching it happen.",
+   "practice": "Three times today, pause and be the bird that watches.",
+   "moods": [
+    "Worry",
+    "Loneliness"
+   ],
+   "story": {
+    "title": "The bird on the lower branch",
+    "from": "Mundaka 3.1, as retold by Vivekananda",
+    "text": "A bright, restless bird eats the fruits of a tree. The sweet ones thrill it, and the bitter ones hurt. After each bitter bite it looks up and sees a calm golden bird on the top branch, and it hops a little nearer. Then it forgets, and eats again. At last a very bitter fruit sends it all the way up. As it comes close, it sees that there was only ever one bird.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#e3f1a6",
+     "#6dbb74",
+     "#17694a"
+    ],
+    "sun": [
+     50,
+     38.1,
+     13.5,
+     "#fdffe0"
+    ],
+    "deep": "#0a3b30",
+    "ink": [
+     "#8ccb82",
+     "#3f9862",
+     "#176449"
+    ],
+    "layers": [
+     [
+      "M-5 74C16 62 34 62 52 74S86 82.4 105 68V145H-5Z",
+      "#8ccb82",
+      1
+     ],
+     [
+      "M1.2 49.9C9.7 67.4 9.7 86.8 1.2 90.5C-7.2 86.8 -7.2 67.4 1.2 49.9ZM0.5 77.6h1.4V100h-1.4ZM19.8 52.2C27.8 68.9 27.8 87.2 19.8 90.7C11.9 87.2 11.9 68.9 19.8 52.2ZM19.1 78.5h1.4V100h-1.4ZM43.1 48.6C51.4 66.6 51.4 86.5 43.1 90.3C34.7 86.5 34.7 66.6 43.1 48.6ZM42.4 77.1h1.4V100h-1.4ZM55.8 49.3C62.8 67.1 62.8 86.7 55.8 90.4C48.8 86.7 48.8 67.1 55.8 49.3ZM55.1 77.3h1.4V100h-1.4ZM76.8 56.5C84.7 71.5 84.7 88.1 76.8 91.3C69 88.1 69 71.5 76.8 56.5ZM76.1 80.2h1.4V100h-1.4ZM98.9 61.7C107.3 74.7 107.3 89.1 98.9 91.9C90.5 89.1 90.5 74.7 98.9 61.7ZM98.2 82.3h1.4V100h-1.4Z",
+      "#3f9862",
+      0.9
+     ],
+     [
+      "M-5 96C22 91 40 91 58 96S89 99.5 105 93.5V145H-5Z",
+      "#3f9862",
+      1
+     ],
+     [
+      "M2.4 62.3C12.4 85 12.4 110.1 2.4 114.8C-7.6 110.1 -7.6 85 2.4 62.3ZM1.7 98.1h1.4V126h-1.4ZM41 49.1C52.5 76.8 52.5 107.4 41 113.3C29.6 107.4 29.6 76.8 41 49.1ZM40.3 92.8h1.4V126h-1.4ZM68.2 54.8C79.2 80.3 79.2 108.6 68.2 113.9C57.2 108.6 57.2 80.3 68.2 54.8ZM67.5 95.1h1.4V126h-1.4ZM94.2 65.7C105.7 87.1 105.7 110.7 94.2 115.2C82.7 110.7 82.7 87.1 94.2 65.7ZM93.5 99.5h1.4V126h-1.4Z",
+      "#176449",
+      1
+     ],
+     [
+      "M-5 120C4 115 22 115 40 120S80 123.5 105 117.5V145H-5Z",
+      "#176449",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "kena",
+   "place": 2,
+   "source": "u",
+   "symbol": "ear",
+   "title": "The ear of the ear",
+   "ref": "Kena Upanishad 1.2",
+   "original": "श्रोत्रस्य श्रोत्रं मनसो मनो यत्",
+   "lang": "sa",
+   "translit": "śrotrasya śrotraṁ manaso mano yat",
+   "meaning": "It is the ear of the ear, the mind of the mind.",
+   "why": "A student asks who sends the mind towards its objects. The answer points behind the senses, to whatever lets them work at all. You can’t see it as an object, because it’s what is doing the seeing.",
+   "views": [
+    [
+     "Advaita",
+     "It is pure awareness, the self, never an object of thought."
+    ],
+    [
+     "Dvaita",
+     "It is the Lord who gives every sense its power."
+    ]
+   ],
+   "now": "You listen to music all day but rarely notice that you are hearing.",
+   "practice": "Close your eyes for a minute. Hear every sound without naming it.",
+   "moods": [
+    "Confusion",
+    "Overwhelm"
+   ],
+   "story": {
+    "title": "A blade of grass",
+    "from": "Kena Upanishad, parts 3 and 4",
+    "text": "The gods have won a battle and are very pleased with themselves. A strange being appears. Agni, the fire, goes to it. “I can burn anything.” “Burn this,” it says, and puts down a blade of grass. He can’t. Vayu, the wind, can’t move it. When Indra comes near, the being vanishes, and the goddess Uma stands there. “That was Brahman,” she says. “The victory you were proud of was his.”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#e3f1a6",
+     "#6dbb74",
+     "#17694a"
+    ],
+    "sun": [
+     63,
+     45.9,
+     11.7,
+     "#fdffe0"
+    ],
+    "deep": "#0a3b30",
+    "ink": [
+     "#8ccb82",
+     "#3f9862",
+     "#176449"
+    ],
+    "layers": [
+     [
+      "M-5 74C23 62 41 62 59 74S89.5 82.4 105 68V145H-5Z",
+      "#8ccb82",
+      1
+     ],
+     [
+      "M1.6 50.2C9.9 67.6 9.9 86.8 1.6 90.5C-6.7 86.8 -6.7 67.6 1.6 50.2ZM0.9 77.7h1.4V100h-1.4ZM24.2 53.2C30.9 69.5 30.9 87.4 24.2 90.9C17.6 87.4 17.6 69.5 24.2 53.2ZM23.5 78.9h1.4V100h-1.4ZM41.8 49.3C48.6 67 48.6 86.7 41.8 90.4C34.9 86.7 34.9 67 41.8 49.3ZM41.1 77.3h1.4V100h-1.4ZM59.1 52.4C66.9 69 66.9 87.3 59.1 90.8C51.4 87.3 51.4 69 59.1 52.4ZM58.4 78.6h1.4V100h-1.4ZM74.4 58.8C82.2 73 82.2 88.6 74.4 91.5C66.6 88.6 66.6 73 74.4 58.8ZM73.7 81.1h1.4V100h-1.4ZM93.1 57.2C99.6 71.9 99.6 88.2 93.1 91.3C86.5 88.2 86.5 71.9 93.1 57.2ZM92.4 80.5h1.4V100h-1.4Z",
+      "#3f9862",
+      0.9
+     ],
+     [
+      "M-5 96C27 91 45 91 63 96S91.5 99.5 105 93.5V145H-5Z",
+      "#3f9862",
+      1
+     ],
+     [
+      "M10.1 60.2C20.5 83.7 20.5 109.6 10.1 114.6C-0.3 109.6 -0.3 83.7 10.1 60.2ZM9.4 97.3h1.4V126h-1.4ZM38.2 54.1C47.4 79.9 47.4 108.4 38.2 113.9C29 108.4 29 79.9 38.2 54.1ZM37.5 94.8h1.4V126h-1.4ZM59.6 48.8C69.7 76.6 69.7 107.4 59.6 113.2C49.4 107.4 49.4 76.6 59.6 48.8ZM58.9 92.7h1.4V126h-1.4ZM91.8 48.8C101.5 76.6 101.5 107.4 91.8 113.2C82.2 107.4 82.2 76.6 91.8 48.8ZM91.1 92.7h1.4V126h-1.4Z",
+      "#176449",
+      1
+     ],
+     [
+      "M-5 120C0 115 18 115 36 120S78 123.5 105 117.5V145H-5Z",
+      "#176449",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "chariot",
+   "place": 2,
+   "source": "u",
+   "symbol": "chariot",
+   "title": "The chariot",
+   "ref": "Katha Upanishad 1.3.3",
+   "original": "आत्मानं रथिनं विद्धि शरीरं रथमेव तु",
+   "lang": "sa",
+   "translit": "ātmānaṁ rathinaṁ viddhi śarīraṁ ratham eva tu",
+   "meaning": "Know the self as the rider, and the body as the chariot.",
+   "why": "The picture continues: intellect is the driver, mind the reins, senses the horses. If the driver sleeps, the horses choose the road.",
+   "views": [
+    [
+     "An echo in Plato",
+     "The Phaedrus also pictures the soul as a charioteer with two horses."
+    ],
+    [
+     "In the Gita’s setting",
+     "Krishna drives Arjuna’s chariot, a fitting image of wise guidance."
+    ]
+   ],
+   "now": "You opened your phone for the time, and 40 minutes have gone.",
+   "practice": "Before one habit today, ask who is driving: the horses or the driver?",
+   "moods": [
+    "Confusion",
+    "Anger"
+   ],
+   "story": {
+    "title": "Where is the chariot?",
+    "from": "The Questions of King Milinda",
+    "text": "King Milinda asks the monk Nagasena who he really is. The monk asks in return, “You came by chariot. Is the axle the chariot?” “No.” “The wheels? The frame? The reins?” “No.” “Then I find no chariot.” The king sees it. “Chariot” is a name for parts that work together. So is “Nagasena”. The Upanishad uses the same image and says that there is a rider. The two traditions still discuss this question.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#e3f1a6",
+     "#6dbb74",
+     "#17694a"
+    ],
+    "sun": [
+     76,
+     41.7,
+     14.9,
+     "#fdffe0"
+    ],
+    "deep": "#0a3b30",
+    "ink": [
+     "#8ccb82",
+     "#3f9862",
+     "#176449"
+    ],
+    "layers": [
+     [
+      "M-5 74C30 62 48 62 66 74S93 82.4 105 68V145H-5Z",
+      "#8ccb82",
+      1
+     ],
+     [
+      "M2 50.4C10.2 67.7 10.2 86.9 2 90.5C-6.2 86.9 -6.2 67.7 2 50.4ZM1.3 77.8h1.4V100h-1.4ZM20.6 54.2C27.9 70.1 27.9 87.6 20.6 91C13.2 87.6 13.2 70.1 20.6 54.2ZM19.9 79.3h1.4V100h-1.4ZM40.4 49.9C47.8 67.4 47.8 86.8 40.4 90.5C33 86.8 33 67.4 40.4 49.9ZM39.7 77.6h1.4V100h-1.4ZM62.4 55.6C70.9 70.9 70.9 87.9 62.4 91.1C54 87.9 54 70.9 62.4 55.6ZM61.7 79.8h1.4V100h-1.4ZM80 61.2C87.7 74.4 87.7 89 80 91.8C72.3 89 72.3 74.4 80 61.2ZM79.3 82.1h1.4V100h-1.4ZM95.2 52.7C101.9 69.1 101.9 87.3 95.2 90.8C88.5 87.3 88.5 69.1 95.2 52.7ZM94.5 78.7h1.4V100h-1.4Z",
+      "#3f9862",
+      0.9
+     ],
+     [
+      "M-5 96C32 91 50 91 68 96S94 99.5 105 93.5V145H-5Z",
+      "#3f9862",
+      1
+     ],
+     [
+      "M3.9 58.1C14.6 82.4 14.6 109.2 3.9 114.3C-6.9 109.2 -6.9 82.4 3.9 58.1ZM3.2 96.4h1.4V126h-1.4ZM35.3 59.1C45.4 83 45.4 109.4 35.3 114.5C25.3 109.4 25.3 83 35.3 59.1ZM34.6 96.9h1.4V126h-1.4ZM64.9 62.9C74.3 85.3 74.3 110.2 64.9 114.9C55.6 110.2 55.6 85.3 64.9 62.9ZM64.2 98.3h1.4V126h-1.4ZM89.5 51.9C100.2 78.5 100.2 108 89.5 113.6C78.7 108 78.7 78.5 89.5 51.9ZM88.8 94h1.4V126h-1.4Z",
+      "#176449",
+      1
+     ],
+     [
+      "M-5 120C-4 115 14 115 32 120S76 123.5 105 117.5V145H-5Z",
+      "#176449",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "shreya",
+   "place": 3,
+   "source": "u",
+   "symbol": "fork",
+   "title": "Good or pleasant",
+   "ref": "Katha Upanishad 1.2.2",
+   "original": "श्रेयश्च प्रेयश्च मनुष्यमेतः",
+   "lang": "sa",
+   "translit": "śreyaś ca preyaś ca manuṣyam etaḥ",
+   "meaning": "The good and the pleasant both come to a person. The wise tell them apart.",
+   "why": "Yama has offered the boy Nachiketa wealth, long life and pleasure. The boy refuses them all. Yama then praises him for choosing shreya, what is good, over preya, what merely pleases.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "The highest good here is knowledge that frees, not only good conduct."
+    ],
+    [
+     "An echo in Aristotle",
+     "He also separates a life of pleasure from a life that truly flourishes."
+    ]
+   ],
+   "now": "One more episode, or the sleep you know you need?",
+   "practice": "At one choice today, ask which is pleasant and which is good. Then choose freely.",
+   "moods": [
+    "Confusion",
+    "Envy"
+   ],
+   "story": {
+    "title": "The boy who would not be bought",
+    "from": "Katha Upanishad, part 1",
+    "text": "Yama offers young Nachiketa sons who will live a hundred years, elephants, gold, music and as long a life as he likes. “Only do not ask me about death.” The boy looks at it all. “These things last until tomorrow, and they wear out the senses. Keep the horses. Keep the dancing. Tell me what I asked.” Death has met many people. He has met very few like this one.",
+    "tale": 0
+   },
+   "art": {
+    "sky": [
+     "#ffab8f",
+     "#a13d63",
+     "#2f1838"
+    ],
+    "sun": [
+     34,
+     72,
+     6,
+     "#ffe3b8"
+    ],
+    "deep": "#1c0d26",
+    "ink": [
+     "#7c2e58",
+     "#552149",
+     "#361739"
+    ],
+    "layers": [
+     [
+      "M-12 145V70A46 46 0 0 1 80 70V145Z",
+      "#7c2e58",
+      0.92
+     ],
+     [
+      "M-2 145V72A36 36 0 0 1 70 72V145Z",
+      "#552149",
+      0.92
+     ],
+     [
+      "M8 145V74A26 26 0 0 1 60 74V145Z",
+      "#361739",
+      0.92
+     ],
+     [
+      "M18 145V76A16 16 0 0 1 50 76V145Z",
+      "#ffe3b8",
+      0.95
+     ],
+     [
+      "M18 145L0 145L27 108H41L68 145Z",
+      "#ffe3b8",
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "id": "arise",
+   "place": 3,
+   "source": "u",
+   "symbol": "dawn",
+   "title": "Arise, awake",
+   "ref": "Katha Upanishad 1.3.14",
+   "original": "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत",
+   "lang": "sa",
+   "translit": "uttiṣṭhata jāgrata prāpya varān nibodhata",
+   "meaning": "Arise, awake. Find the great ones and learn.",
+   "why": "The verse continues that the path is like the edge of a razor, hard to cross. So it asks for two things at once: alertness and a good guide.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "The sleep is ignorance, and the teachers wake us to the self."
+    ],
+    [
+     "Vivekananda",
+     "He made these words a modern call to courage and service."
+    ]
+   ],
+   "now": "Months pass on autopilot: office, dinner, screen, sleep.",
+   "practice": "Contact one person you can learn from. Ask one real question.",
+   "moods": [
+    "Low energy",
+    "Confusion"
+   ],
+   "story": {
+    "title": "The boy who told the truth",
+    "from": "Chandogya Upanishad 4.4 to 4.9",
+    "text": "Satyakama wants to study, so he asks his mother about his family line. “I worked in many houses when I was young,” she says. “I don’t know who your father is.” He tells the teacher exactly this. “Only a true Brahmin would speak so plainly,” says Gautama, and he sends him out with four hundred thin cows. The boy stays away until they are a thousand. On the way home a bull, a fire, a swan and a diver-bird teach him.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffab8f",
+     "#a13d63",
+     "#2f1838"
+    ],
+    "sun": [
+     42,
+     72,
+     6,
+     "#ffe3b8"
+    ],
+    "deep": "#1c0d26",
+    "ink": [
+     "#7c2e58",
+     "#552149",
+     "#361739"
+    ],
+    "layers": [
+     [
+      "M-4 145V70A46 46 0 0 1 88 70V145Z",
+      "#7c2e58",
+      0.92
+     ],
+     [
+      "M6 145V72A36 36 0 0 1 78 72V145Z",
+      "#552149",
+      0.92
+     ],
+     [
+      "M16 145V74A26 26 0 0 1 68 74V145Z",
+      "#361739",
+      0.92
+     ],
+     [
+      "M26 145V76A16 16 0 0 1 58 76V145Z",
+      "#ffe3b8",
+      0.95
+     ],
+     [
+      "M26 145L8 145L35 108H49L76 145Z",
+      "#ffe3b8",
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g220",
+   "place": 3,
+   "source": "g",
+   "symbol": "lotus",
+   "title": "Never born",
+   "ref": "Bhagavad Gita 2.20",
+   "original": "न जायते म्रियते वा कदाचित्",
+   "lang": "sa",
+   "translit": "na jāyate mriyate vā kadācin",
+   "meaning": "It is never born, and it never dies.",
+   "why": "Arjuna is grieving for people who are still alive. Krishna speaks of a self that was not made, so it cannot be unmade. The verse is close to one in the Katha Upanishad (1.2.18).",
+   "views": [
+    [
+     "Advaita",
+     "There is one unborn self, appearing as many."
+    ],
+    [
+     "Vishishtadvaita and Dvaita",
+     "There are many real, eternal souls, each distinct."
+    ],
+    [
+     "Buddhism",
+     "Most schools reject an unchanging self and look for freedom without one."
+    ]
+   ],
+   "now": "You miss someone, and their number is still in your phone.",
+   "practice": "Remember one thing a loved person taught you. Live it once today.",
+   "moods": [
+    "Grief"
+   ],
+   "story": {
+    "title": "The greatest wonder",
+    "from": "Yaksha Prashna, Mahabharata, Vana Parva",
+    "text": "Four brothers lie lifeless beside a lake. They drank before they answered its guardian, a yaksha. Yudhishthira stops and answers every question. “What is the greatest wonder?” asks the voice. “Day after day, living beings go to the house of death,” he says, “and still those who remain think that they will live for ever.” The yaksha is pleased, and one by one the brothers wake.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffab8f",
+     "#a13d63",
+     "#2f1838"
+    ],
+    "sun": [
+     50,
+     72,
+     6,
+     "#ffe3b8"
+    ],
+    "deep": "#1c0d26",
+    "ink": [
+     "#7c2e58",
+     "#552149",
+     "#361739"
+    ],
+    "layers": [
+     [
+      "M4 145V70A46 46 0 0 1 96 70V145Z",
+      "#7c2e58",
+      0.92
+     ],
+     [
+      "M14 145V72A36 36 0 0 1 86 72V145Z",
+      "#552149",
+      0.92
+     ],
+     [
+      "M24 145V74A26 26 0 0 1 76 74V145Z",
+      "#361739",
+      0.92
+     ],
+     [
+      "M34 145V76A16 16 0 0 1 66 76V145Z",
+      "#ffe3b8",
+      0.95
+     ],
+     [
+      "M34 145L16 145L43 108H57L84 145Z",
+      "#ffe3b8",
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "id": "g222",
+   "place": 3,
+   "source": "g",
+   "symbol": "cloth",
+   "title": "Worn-out clothes",
+   "ref": "Bhagavad Gita 2.22",
+   "original": "वासांसि जीर्णानि यथा विहाय नवानि गृह्णाति नरोऽपराणि",
+   "lang": "sa",
+   "translit": "vāsāṁsi jīrṇāni yathā vihāya navāni gṛhṇāti naro ’parāṇi",
+   "meaning": "As a person puts away worn clothes and takes new ones, the self leaves worn bodies for others.",
+   "why": "This everyday image makes death less strange. It does not tell you not to grieve. It suggests that what you loved was more than what has worn out.",
+   "views": [
+    [
+     "Traditional reading",
+     "A plain image of rebirth, shared by the Vedanta schools."
+    ],
+    [
+     "A reading for daily life",
+     "We also outgrow roles and old versions of ourselves many times in one life."
+    ]
+   ],
+   "now": "You are leaving a home, a job or a version of yourself.",
+   "practice": "Give away one thing that you have outgrown. Thank it first.",
+   "moods": [
+    "Grief",
+    "Worry"
+   ],
+   "story": {
+    "title": "The mustard seed",
+    "from": "Buddhist tradition, commentary on the Therigatha",
+    "text": "Kisa Gotami carries her dead child from door to door and begs for medicine. The Buddha tells her, “Bring me a mustard seed from a house where nobody has died.” Every home has mustard seed. No home has escaped death. By evening she has heard the grief of the whole town, and she is no longer alone in hers. She lays her child to rest and comes back to learn.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffab8f",
+     "#a13d63",
+     "#2f1838"
+    ],
+    "sun": [
+     58,
+     72,
+     6,
+     "#ffe3b8"
+    ],
+    "deep": "#1c0d26",
+    "ink": [
+     "#7c2e58",
+     "#552149",
+     "#361739"
+    ],
+    "layers": [
+     [
+      "M12 145V70A46 46 0 0 1 104 70V145Z",
+      "#7c2e58",
+      0.92
+     ],
+     [
+      "M22 145V72A36 36 0 0 1 94 72V145Z",
+      "#552149",
+      0.92
+     ],
+     [
+      "M32 145V74A26 26 0 0 1 84 74V145Z",
+      "#361739",
+      0.92
+     ],
+     [
+      "M42 145V76A16 16 0 0 1 74 76V145Z",
+      "#ffe3b8",
+      0.95
+     ],
+     [
+      "M42 145L24 145L51 108H65L92 145Z",
+      "#ffe3b8",
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "id": "asato",
+   "place": 3,
+   "source": "u",
+   "symbol": "lamp",
+   "title": "Lead me to light",
+   "ref": "Brihadaranyaka Upanishad 1.3.28",
+   "original": "असतो मा सद्गमय तमसो मा ज्योतिर्गमय मृत्योर्मामृतं गमय",
+   "lang": "sa",
+   "translit": "asato mā sad gamaya tamaso mā jyotir gamaya mṛtyor māmṛtaṁ gamaya",
+   "meaning": "Lead me from the unreal to the real, from darkness to light, from death to the deathless.",
+   "why": "This short prayer asks for no object at all, only a direction. The Upanishad itself explains that the unreal and the darkness both mean death, and the real and the light both mean immortality.",
+   "views": [
+    [
+     "Advaita",
+     "The journey is from not knowing to knowing. Nothing new is gained."
+    ],
+    [
+     "Devotional reading",
+     "It is a plea to God, whose grace does the leading."
+    ]
+   ],
+   "now": "It’s 2 a.m. and everything looks worse than it is.",
+   "practice": "Light a lamp or turn on one soft light. Say the line once, slowly.",
+   "moods": [
+    "Grief",
+    "Low energy"
+   ],
+   "story": {
+    "title": "What light do we have?",
+    "from": "Brihadaranyaka Upanishad 4.3",
+    "text": "King Janaka asks Yajnavalkya, “What light does a person have?” “The sun.” “And when the sun has set?” “The moon.” “And when the moon has set?” “Fire.” “And when the fire is out?” “A voice. Even when you can’t see your own hand, you can walk towards a voice.” “And when the voices are silent?” “Then the self is the light,” says the sage. “By that light we sit, walk, work and come home.”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffab8f",
+     "#a13d63",
+     "#2f1838"
+    ],
+    "sun": [
+     66,
+     72,
+     6,
+     "#ffe3b8"
+    ],
+    "deep": "#1c0d26",
+    "ink": [
+     "#7c2e58",
+     "#552149",
+     "#361739"
+    ],
+    "layers": [
+     [
+      "M20 145V70A46 46 0 0 1 112 70V145Z",
+      "#7c2e58",
+      0.92
+     ],
+     [
+      "M30 145V72A36 36 0 0 1 102 72V145Z",
+      "#552149",
+      0.92
+     ],
+     [
+      "M40 145V74A26 26 0 0 1 92 74V145Z",
+      "#361739",
+      0.92
+     ],
+     [
+      "M50 145V76A16 16 0 0 1 82 76V145Z",
+      "#ffe3b8",
+      0.95
+     ],
+     [
+      "M50 145L32 145L59 108H73L100 145Z",
+      "#ffe3b8",
+      0.25
+     ]
+    ]
+   }
+  },
+  {
+   "id": "dham",
+   "place": 4,
+   "source": "o",
+   "symbol": "dharma",
+   "title": "Mind comes first",
+   "ref": "Dhammapada 1 (Buddha)",
+   "original": "मनोपुब्बङ्गमा धम्मा मनोसेट्ठा मनोमया",
+   "lang": "pi",
+   "translit": "manopubbaṅgamā dhammā manoseṭṭhā manomayā (Pali)",
+   "meaning": "Mind goes before all experience. Mind leads it, and mind makes it.",
+   "why": "The opening pair of verses says that suffering follows an impure mind as a cartwheel follows the ox. Happiness follows a clear mind like a shadow that never leaves.",
+   "views": [
+    [
+     "Beside the Gita",
+     "Both train the mind. The Gita speaks of an eternal self, and the Buddha teaches not-self."
+    ]
+   ],
+   "now": "Same traffic, same road. One driver is singing and one is shouting.",
+   "practice": "Catch one harsh thought today. Ask what comes after it if you follow it.",
+   "moods": [
+    "Anger",
+    "Worry"
+   ],
+   "story": {
+    "title": "The second arrow",
+    "from": "Sallatha Sutta, Samyutta Nikaya 36.6",
+    "text": "The Buddha asks his monks to imagine a man who is hit by an arrow, and then by a second one in the same place. The first arrow is pain. It comes to everyone. The second is what we add: why me, this is unfair, it will never end. A trained person feels the first arrow just as sharply. But that person does not shoot the second.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#c9dcff",
+     "#6f8df0",
+     "#343aa8"
+    ],
+    "sun": [
+     74,
+     34,
+     12,
+     "#ffffff"
+    ],
+    "deep": "#1c1f66",
+    "ink": [
+     "#8fa8f7",
+     "#5a72e0",
+     "#3b46b9"
+    ],
+    "layers": [
+     [
+      "M0 140v-92a92 92 0 0 1 92 92Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-75a75 75 0 0 1 75 75Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M0 140v-58a58 58 0 0 1 58 58Z",
+      "#3b46b9",
+      0.8
+     ],
+     [
+      "M0 140v-41a41 41 0 0 1 41 41Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-24a24 24 0 0 1 24 24Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M100 140m-56 0a56 56 0 0 1 56 -56V140Z",
+      "#ffffff",
+      0.28
+     ],
+     [
+      "M100 140m-39 0a39 39 0 0 1 39 -39V140Z",
+      "#8fa8f7",
+      0.85
+     ],
+     [
+      "M100 140m-22 0a22 22 0 0 1 22 -22V140Z",
+      "#ffffff",
+      0.28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "socr",
+   "place": 4,
+   "source": "o",
+   "symbol": "mirror",
+   "title": "The examined life",
+   "ref": "Plato, Apology 38a (Socrates)",
+   "original": "ὁ δὲ ἀνεξέταστος βίος οὐ βιωτὸς ἀνθρώπῳ",
+   "lang": "grc",
+   "translit": "ho de anexetastos bios ou biōtos anthrōpōi (Greek)",
+   "meaning": "The unexamined life is not worth living for a human being.",
+   "why": "Socrates says this at his trial. He could have been safe if he had promised to stop asking questions. He would not promise it.",
+   "views": [
+    [
+     "Beside the Upanishads",
+     "Both teach by dialogue and both say: know yourself. Socrates examines how we live, and the sages ask who is living."
+    ]
+   ],
+   "now": "You hold a strong opinion and can’t remember where you got it.",
+   "practice": "Take one belief you are sure of. Ask “How do I know?” three times.",
+   "moods": [
+    "Confusion"
+   ],
+   "story": {
+    "title": "The wisest man in Athens",
+    "from": "Plato, Apology 21a to 23b",
+    "text": "A friend asks the oracle at Delphi if anyone is wiser than Socrates. “No one,” it says. Socrates is puzzled, so he tests it. He questions a politician, then poets, then craftsmen. Each knows something, and each thinks that he therefore knows everything. “I am a little wiser than this man,” he decides. “Neither of us knows much. But I do not think that I know what I do not know.”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#c9dcff",
+     "#6f8df0",
+     "#343aa8"
+    ],
+    "sun": [
+     30,
+     34,
+     12,
+     "#ffffff"
+    ],
+    "deep": "#1c1f66",
+    "ink": [
+     "#8fa8f7",
+     "#5a72e0",
+     "#3b46b9"
+    ],
+    "layers": [
+     [
+      "M100 140m-92 0a92 92 0 0 1 92 -92V140Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M100 140m-75 0a75 75 0 0 1 75 -75V140Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M100 140m-58 0a58 58 0 0 1 58 -58V140Z",
+      "#3b46b9",
+      0.8
+     ],
+     [
+      "M100 140m-41 0a41 41 0 0 1 41 -41V140Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M100 140m-24 0a24 24 0 0 1 24 -24V140Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M0 140v-56a56 56 0 0 1 56 56Z",
+      "#ffffff",
+      0.28
+     ],
+     [
+      "M0 140v-39a39 39 0 0 1 39 39Z",
+      "#8fa8f7",
+      0.85
+     ],
+     [
+      "M0 140v-22a22 22 0 0 1 22 22Z",
+      "#ffffff",
+      0.28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "epic",
+   "place": 4,
+   "source": "o",
+   "symbol": "circle",
+   "title": "What is up to you",
+   "ref": "Epictetus, Enchiridion 1",
+   "original": "Τῶν ὄντων τὰ μέν ἐστιν ἐφ’ ἡμῖν, τὰ δὲ οὐκ ἐφ’ ἡμῖν",
+   "lang": "grc",
+   "translit": "tōn ontōn ta men estin eph’ hēmin, ta de ouk eph’ hēmin (Greek)",
+   "meaning": "Some things are up to us, and some are not.",
+   "why": "Epictetus was born into slavery. For him, judgement, desire and choice are ours, while body, property and reputation are not. Much misery comes from mixing up the two lists.",
+   "views": [
+    [
+     "Beside Gita 2.47",
+     "Both separate the deed from the result. The Stoic trusts reason and nature, and the Gita offers the work to God."
+    ]
+   ],
+   "now": "The flight is delayed. Your temper need not be.",
+   "practice": "Draw a circle. Write your worries inside if they are up to you, and outside if not.",
+   "moods": [
+    "Worry",
+    "Overwhelm"
+   ],
+   "story": {
+    "title": "The stolen lamp",
+    "from": "Epictetus, Discourses 1.18 and 1.29",
+    "text": "Epictetus keeps an iron lamp beside his household gods. One night he hears a noise at the window and runs down. The lamp has been stolen. He thinks it over. The thief wanted it and paid for it by becoming a thief. “Tomorrow,” he tells himself, “you will find one of clay.” A person can lose only what he has. He goes back to bed.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#c9dcff",
+     "#6f8df0",
+     "#343aa8"
+    ],
+    "sun": [
+     66,
+     34,
+     12,
+     "#ffffff"
+    ],
+    "deep": "#1c1f66",
+    "ink": [
+     "#8fa8f7",
+     "#5a72e0",
+     "#3b46b9"
+    ],
+    "layers": [
+     [
+      "M0 140v-92a92 92 0 0 1 92 92Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-75a75 75 0 0 1 75 75Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M0 140v-58a58 58 0 0 1 58 58Z",
+      "#3b46b9",
+      0.8
+     ],
+     [
+      "M0 140v-41a41 41 0 0 1 41 41Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-24a24 24 0 0 1 24 24Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M100 140m-56 0a56 56 0 0 1 56 -56V140Z",
+      "#ffffff",
+      0.28
+     ],
+     [
+      "M100 140m-39 0a39 39 0 0 1 39 -39V140Z",
+      "#8fa8f7",
+      0.85
+     ],
+     [
+      "M100 140m-22 0a22 22 0 0 1 22 -22V140Z",
+      "#ffffff",
+      0.28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "marc",
+   "place": 4,
+   "source": "o",
+   "symbol": "column",
+   "title": "Life is opinion",
+   "ref": "Marcus Aurelius, Meditations 4.3",
+   "original": "ὁ κόσμος ἀλλοίωσις, ὁ βίος ὑπόληψις",
+   "lang": "grc",
+   "translit": "ho kosmos alloiōsis, ho bios hypolēpsis (Greek)",
+   "meaning": "The world is change. Life is how we take it.",
+   "why": "A Roman emperor wrote this in a private notebook, as a reminder to himself. The events are moving anyway. What we add to them is a judgement, and we can revise that.",
+   "views": [
+    [
+     "Beside Gita 2.14",
+     "Both see change as the rule and steadiness as the answer."
+    ]
+   ],
+   "now": "Someone reads your message and does not reply. The story you tell yourself hurts more.",
+   "practice": "Write what happened in one plain sentence, without a single adjective.",
+   "moods": [
+    "Anger",
+    "Loneliness"
+   ],
+   "story": {
+    "title": "The emperor’s auction",
+    "from": "Historia Augusta, Life of Marcus Aurelius",
+    "text": "War drains Rome, and the treasury is empty. Marcus does not want to load the provinces with a new tax. So he holds a sale in the Forum of Trajan. Out come the golden cups, the crystal, his wife’s silk and gold robes and the jewels from Hadrian’s private cabinet. The sale goes on for two months. To others this looks like shame. To him they are only things, and they can be put to use.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#c9dcff",
+     "#6f8df0",
+     "#343aa8"
+    ],
+    "sun": [
+     38,
+     34,
+     12,
+     "#ffffff"
+    ],
+    "deep": "#1c1f66",
+    "ink": [
+     "#8fa8f7",
+     "#5a72e0",
+     "#3b46b9"
+    ],
+    "layers": [
+     [
+      "M100 140m-92 0a92 92 0 0 1 92 -92V140Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M100 140m-75 0a75 75 0 0 1 75 -75V140Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M100 140m-58 0a58 58 0 0 1 58 -58V140Z",
+      "#3b46b9",
+      0.8
+     ],
+     [
+      "M100 140m-41 0a41 41 0 0 1 41 -41V140Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M100 140m-24 0a24 24 0 0 1 24 -24V140Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M0 140v-56a56 56 0 0 1 56 56Z",
+      "#ffffff",
+      0.28
+     ],
+     [
+      "M0 140v-39a39 39 0 0 1 39 39Z",
+      "#8fa8f7",
+      0.85
+     ],
+     [
+      "M0 140v-22a22 22 0 0 1 22 22Z",
+      "#ffffff",
+      0.28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "laoz",
+   "place": 4,
+   "source": "o",
+   "symbol": "drop",
+   "title": "Be like water",
+   "ref": "Tao Te Ching 8 (Laozi)",
+   "original": "上善若水",
+   "lang": "zh-Hant",
+   "translit": "shàng shàn ruò shuǐ (Chinese)",
+   "meaning": "The highest good is like water.",
+   "why": "Water helps everything and competes with nothing. It settles in low places that people avoid. For Laozi this makes it close to the Way.",
+   "views": [
+    [
+     "Beside the Gita",
+     "The Gita speaks to a warrior who must act. Laozi prefers wu wei, action without force. Both let go of the ego in action."
+    ]
+   ],
+   "now": "The meeting has turned into a fight over who is right.",
+   "practice": "Give way once today where nothing real is lost.",
+   "moods": [
+    "Anger",
+    "Overwhelm"
+   ],
+   "story": {
+    "title": "The tongue and the teeth",
+    "from": "Shuoyuan, China, 1st century BCE",
+    "text": "Laozi visits his old teacher Chang Cong, who is ill. The teacher opens his mouth. “Is my tongue still there?” “Yes.” “And my teeth?” “They are gone.” “Do you know why?” Laozi thinks. “The tongue is still there because it is soft. The teeth are gone because they were hard.” “Good,” says the old man. “That is all there is to know about the world. I have nothing more to teach you.”",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#c9dcff",
+     "#6f8df0",
+     "#343aa8"
+    ],
+    "sun": [
+     58,
+     34,
+     12,
+     "#ffffff"
+    ],
+    "deep": "#1c1f66",
+    "ink": [
+     "#8fa8f7",
+     "#5a72e0",
+     "#3b46b9"
+    ],
+    "layers": [
+     [
+      "M0 140v-92a92 92 0 0 1 92 92Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-75a75 75 0 0 1 75 75Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M0 140v-58a58 58 0 0 1 58 58Z",
+      "#3b46b9",
+      0.8
+     ],
+     [
+      "M0 140v-41a41 41 0 0 1 41 41Z",
+      "#8fa8f7",
+      0.8
+     ],
+     [
+      "M0 140v-24a24 24 0 0 1 24 24Z",
+      "#5a72e0",
+      0.8
+     ],
+     [
+      "M100 140m-56 0a56 56 0 0 1 56 -56V140Z",
+      "#ffffff",
+      0.28
+     ],
+     [
+      "M100 140m-39 0a39 39 0 0 1 39 -39V140Z",
+      "#8fa8f7",
+      0.85
+     ],
+     [
+      "M100 140m-22 0a22 22 0 0 1 22 -22V140Z",
+      "#ffffff",
+      0.28
+     ]
+    ]
+   }
+  },
+  {
+   "id": "isha1",
+   "place": 5,
+   "source": "u",
+   "symbol": "hands",
+   "title": "Enjoy by letting go",
+   "ref": "Isha Upanishad 1",
+   "original": "ईशा वास्यमिदं सर्वं यत्किञ्च जगत्यां जगत्",
+   "lang": "sa",
+   "translit": "īśā vāsyam idaṁ sarvaṁ yat kiñca jagatyāṁ jagat",
+   "meaning": "All this, whatever moves in this moving world, is filled with the Lord.",
+   "why": "The verse goes on: enjoy through letting go, and do not covet anyone’s wealth. Gandhi said that if only this verse survived, Hinduism would live for ever.",
+   "views": [
+    [
+     "Shankara (Advaita)",
+     "See the world covered by the self, and its separate names fall away."
+    ],
+    [
+     "Dvaita",
+     "The world is real, and the Lord lives in it and governs it."
+    ]
+   ],
+   "now": "You own more than your grandparents did, and the cupboard still feels empty.",
+   "practice": "Enjoy one thing today that you do not own: a tree, a song, the sky.",
+   "moods": [
+    "Envy"
+   ],
+   "story": {
+    "title": "When Mithila burns",
+    "from": "Mahabharata, Shanti Parva, and Jataka 539",
+    "text": "King Janaka rules the rich city of Mithila. One day news comes that it is on fire. “My wealth is without limit,” he says, “for I own nothing. If Mithila burns, nothing of mine is burnt.” It can sound cold. But in the tradition he is a careful, hard-working king. He looks after everything as someone who has been lent it.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffe9d6",
+     "#f7a3ad",
+     "#b04a7f"
+    ],
+    "sun": [
+     64,
+     30,
+     9,
+     "#fffaf0"
+    ],
+    "deep": "#4f1c4d",
+    "ink": [
+     "#f0919f",
+     "#c2608e",
+     "#7d3069"
+    ],
+    "layers": [
+     [
+      "M-10 110L4 70.5L16 80.5L48 58.5L74 88.5L110 74.5V145H-10Z",
+      "#f0919f",
+      0.75
+     ],
+     [
+      "M-22 145L30 44.5L88 145Z",
+      "#c2608e",
+      1
+     ],
+     [
+      "M30 44.5L88 145H36L24 96.5L37 78.5Z",
+      "#7d3069",
+      0.8
+     ],
+     [
+      "M30 44.5L43 67.5L36 63.5L30 71.5L24 62.5L18 67.5Z",
+      "#ffffff",
+      0.92
+     ],
+     [
+      "M-5 112C2 104 20 104 38 112S79 117.6 105 108V145H-5Z",
+      "#7d3069",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "isha6",
+   "place": 5,
+   "source": "u",
+   "symbol": "rings",
+   "title": "All in the self",
+   "ref": "Isha Upanishad 6",
+   "original": "यस्तु सर्वाणि भूतान्यात्मन्येवानुपश्यति",
+   "lang": "sa",
+   "translit": "yas tu sarvāṇi bhūtāny ātmany evānupaśyati",
+   "meaning": "One who sees all beings in the self, and the self in all beings, shrinks from no one.",
+   "why": "The first half of the verse is shown here. It treats ethics as a result of sight. If the other is not finally other, hatred has nowhere to stand.",
+   "views": [
+    [
+     "Advaita",
+     "One self truly shines in all."
+    ],
+    [
+     "Vishishtadvaita",
+     "All beings share one inner ruler and form his body."
+    ]
+   ],
+   "now": "A headline makes a whole group of people look like an enemy.",
+   "practice": "Do one small kindness for someone who can’t return it.",
+   "moods": [
+    "Loneliness",
+    "Anger"
+   ],
+   "story": {
+    "title": "Water for a thirsty donkey",
+    "from": "Tradition about Sant Eknath of Paithan",
+    "text": "Pilgrims carry holy Ganga water across India for many weeks to offer it at Rameshwaram. On the hot sand Eknath sees a donkey dying of thirst. He opens his pot and pours it all into the animal’s mouth. The others cry out. The whole journey is wasted! “No,” says Eknath. “The Lord came all this way to accept it from me here.” The donkey gets up and walks away.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffe9d6",
+     "#f7a3ad",
+     "#b04a7f"
+    ],
+    "sun": [
+     74,
+     30,
+     9,
+     "#fffaf0"
+    ],
+    "deep": "#4f1c4d",
+    "ink": [
+     "#f0919f",
+     "#c2608e",
+     "#7d3069"
+    ],
+    "layers": [
+     [
+      "M-10 110L14 70.9L26 80.9L58 58.9L84 88.9L110 74.9V145H-10Z",
+      "#f0919f",
+      0.75
+     ],
+     [
+      "M-12 145L40 44.9L98 145Z",
+      "#c2608e",
+      1
+     ],
+     [
+      "M40 44.9L98 145H46L34 96.9L47 78.9Z",
+      "#7d3069",
+      0.8
+     ],
+     [
+      "M40 44.9L53 67.9L46 63.9L40 71.9L34 62.9L28 67.9Z",
+      "#ffffff",
+      0.92
+     ],
+     [
+      "M-5 112C8 104 26 104 44 112S82 117.6 105 108V145H-5Z",
+      "#7d3069",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "taitt",
+   "place": 5,
+   "source": "u",
+   "symbol": "infin",
+   "title": "Truth without end",
+   "ref": "Taittiriya Upanishad 2.1.1",
+   "original": "सत्यं ज्ञानमनन्तं ब्रह्म",
+   "lang": "sa",
+   "translit": "satyaṁ jñānam anantaṁ brahma",
+   "meaning": "Brahman is truth, knowledge, infinity.",
+   "why": "These three words are among the few near-definitions of the ultimate. The text then leads inward through five layers: food, breath, mind, understanding and joy.",
+   "views": [
+    [
+     "Advaita",
+     "The words point to Brahman’s very being and do not list qualities."
+    ],
+    [
+     "Vishishtadvaita",
+     "They name real qualities of a Brahman rich in perfections."
+    ]
+   ],
+   "now": "You look at the night sky, and your deadline shrinks for a moment.",
+   "practice": "Look at the sky for two full minutes. No photo.",
+   "moods": [
+    "Overwhelm",
+    "Low energy"
+   ],
+   "story": {
+    "title": "The sea in a hole",
+    "from": "Medieval legend about Augustine",
+    "text": "Augustine walks by the sea and struggles to understand the infinite. A child is running back and forth with a shell, pouring water into a small hole in the sand. “What are you doing?” “I am putting the sea in here.” “But that’s impossible.” “No more impossible,” says the child, “than fitting the endless into your head.” Augustine looks down at the hole. When he looks up, the beach is empty.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffe9d6",
+     "#f7a3ad",
+     "#b04a7f"
+    ],
+    "sun": [
+     84,
+     30,
+     9,
+     "#fffaf0"
+    ],
+    "deep": "#4f1c4d",
+    "ink": [
+     "#f0919f",
+     "#c2608e",
+     "#7d3069"
+    ],
+    "layers": [
+     [
+      "M-10 110L24 71.3L36 81.3L68 59.3L94 89.3L110 75.3V145H-10Z",
+      "#f0919f",
+      0.75
+     ],
+     [
+      "M-2 145L50 45.3L108 145Z",
+      "#c2608e",
+      1
+     ],
+     [
+      "M50 45.3L108 145H56L44 97.3L57 79.3Z",
+      "#7d3069",
+      0.8
+     ],
+     [
+      "M50 45.3L63 68.3L56 64.3L50 72.3L44 63.3L38 68.3Z",
+      "#ffffff",
+      0.92
+     ],
+     [
+      "M-5 112C14 104 32 104 50 112S85 117.6 105 108V145H-5Z",
+      "#7d3069",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "mandu",
+   "place": 5,
+   "source": "u",
+   "symbol": "om",
+   "title": "This self",
+   "ref": "Mandukya Upanishad 2",
+   "original": "अयमात्मा ब्रह्म सोऽयमात्मा चतुष्पात्",
+   "lang": "sa",
+   "translit": "ayam ātmā brahma so ’yam ātmā catuṣpāt",
+   "meaning": "This self is Brahman, and this self has four quarters.",
+   "why": "In twelve short verses this Upanishad maps waking, dream and deep sleep to the sounds A, U and M. The fourth, turiya, is the silence in which all three appear.",
+   "views": [
+    [
+     "Advaita",
+     "Gaudapada built his teaching of non-duality on this text."
+    ],
+    [
+     "Dvaita",
+     "The four quarters are forms of the Lord who governs each state."
+    ]
+   ],
+   "now": "You wake from a vivid dream and need a second to know which world is real.",
+   "practice": "Say Om once, slowly. Listen to the silence after it for as long as you can.",
+   "moods": [
+    "Confusion",
+    "Loneliness"
+   ],
+   "story": {
+    "title": "Indra goes back",
+    "from": "Chandogya Upanishad 8.7 to 8.12",
+    "text": "Indra, a god, and Virochana, a demon, ask Prajapati about the self. “It is what you see in a bowl of water,” he says. Virochana goes home content: the body is the self. Halfway home Indra turns round. If the body is blind, is the self blind too? He is told: the one who dreams. Then: the one in deep sleep. Each time he returns with a doubt. After a hundred and one years he hears of the self beyond all three.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffe9d6",
+     "#f7a3ad",
+     "#b04a7f"
+    ],
+    "sun": [
+     26,
+     30,
+     9,
+     "#fffaf0"
+    ],
+    "deep": "#4f1c4d",
+    "ink": [
+     "#f0919f",
+     "#c2608e",
+     "#7d3069"
+    ],
+    "layers": [
+     [
+      "M-10 110L34 71.7L46 81.7L78 59.7L104 89.7L110 75.7V145H-10Z",
+      "#f0919f",
+      0.75
+     ],
+     [
+      "M8 145L60 45.7L118 145Z",
+      "#c2608e",
+      1
+     ],
+     [
+      "M60 45.7L118 145H66L54 97.7L67 79.7Z",
+      "#7d3069",
+      0.8
+     ],
+     [
+      "M60 45.7L73 68.7L66 64.7L60 72.7L54 63.7L48 68.7Z",
+      "#ffffff",
+      0.92
+     ],
+     [
+      "M-5 112C20 104 38 104 56 112S88 117.6 105 108V145H-5Z",
+      "#7d3069",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "anand",
+   "place": 5,
+   "source": "u",
+   "symbol": "bliss",
+   "title": "Joy at the root",
+   "ref": "Taittiriya Upanishad 3.6.1",
+   "original": "आनन्दो ब्रह्मेति व्यजानात्",
+   "lang": "sa",
+   "translit": "ānando brahmeti vyajānāt",
+   "meaning": "He understood that joy is Brahman.",
+   "why": "Bhrigu keeps asking his father what Brahman is. Each time he is sent back to reflect. He finds food, then breath, mind and understanding, and at last joy. All beings are born from it, the text says.",
+   "views": [
+    [
+     "Advaita",
+     "Joy is what the self is, not something it has."
+    ],
+    [
+     "Ramanuja (Vishishtadvaita)",
+     "Brahman is full of joy, and the freed soul shares in it."
+    ]
+   ],
+   "now": "For a moment you laugh so hard that you forget yourself completely.",
+   "practice": "Recall a time you were happy for no reason. Stay with it for a minute.",
+   "moods": [
+    "Low energy",
+    "Grief"
+   ],
+   "story": {
+    "title": "The musk deer",
+    "from": "An image used by Kabir",
+    "text": "One spring a deer catches a wonderful scent on the wind. It runs through the forest to find it, over hills and through thorns, and the scent is always just ahead. It smells grass, flowers and stones. Tired out, it drops to the ground and curls up with its nose against its own belly. The musk was there from the start. In the same way, says Kabir, the Lord is within, and the world goes looking.",
+    "tale": -1
+   },
+   "art": {
+    "sky": [
+     "#ffe9d6",
+     "#f7a3ad",
+     "#b04a7f"
+    ],
+    "sun": [
+     36,
+     30,
+     9,
+     "#fffaf0"
+    ],
+    "deep": "#4f1c4d",
+    "ink": [
+     "#f0919f",
+     "#c2608e",
+     "#7d3069"
+    ],
+    "layers": [
+     [
+      "M-10 110L44 72.1L56 82.1L88 60.1L114 90.1L110 76.1V145H-10Z",
+      "#f0919f",
+      0.75
+     ],
+     [
+      "M18 145L70 46.1L128 145Z",
+      "#c2608e",
+      1
+     ],
+     [
+      "M70 46.1L128 145H76L64 98.1L77 80.1Z",
+      "#7d3069",
+      0.8
+     ],
+     [
+      "M70 46.1L83 69.1L76 65.1L70 73.1L64 64.1L58 69.1Z",
+      "#ffffff",
+      0.92
+     ],
+     [
+      "M-5 112C26 104 44 104 62 112S91 117.6 105 108V145H-5Z",
+      "#7d3069",
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "places": [
+  {
+   "name": "The battlefield",
+   "about": "Duty and action. Arjuna must act and does not know how.",
+   "symbol": "bow"
+  },
+  {
+   "name": "The river",
+   "about": "A steady mind among things that keep moving.",
+   "symbol": "wave"
+  },
+  {
+   "name": "The forest",
+   "about": "The Upanishads ask one question: who am I?",
+   "symbol": "salt"
+  },
+  {
+   "name": "Yama’s door",
+   "about": "Fear, loss and what does not die.",
+   "symbol": "lamp"
+  },
+  {
+   "name": "The crossroads",
+   "about": "Buddha, Socrates, the Stoics and Laozi meet the same questions.",
+   "symbol": "path"
+  },
+  {
+   "name": "The summit",
+   "about": "Oneness, freedom and joy.",
+   "symbol": "rings"
+  }
+ ],
+ "moods": [
+  "Worry",
+  "Anger",
+  "Grief",
+  "Confusion",
+  "Overwhelm",
+  "Envy",
+  "Loneliness",
+  "Low energy"
+ ],
+ "sages": [
+  {
+   "name": "Krishna",
+   "symbol": "feather",
+   "back": "#f8a51f",
+   "ink": "#4a1030"
+  },
+  {
+   "name": "Yajnavalkya",
+   "symbol": "fire",
+   "back": "#17694a",
+   "ink": "#eafbe9"
+  },
+  {
+   "name": "Buddha",
+   "symbol": "dharma",
+   "back": "#ffd9cf",
+   "ink": "#8d1f45"
+  },
+  {
+   "name": "Socrates",
+   "symbol": "mirror",
+   "back": "#fff",
+   "ink": "#4a3fb0"
+  },
+  {
+   "name": "Marcus Aurelius",
+   "symbol": "column",
+   "back": "#c41e46",
+   "ink": "#fff"
+  }
+ ],
+ "questions": [
+  {
+   "q": "Who am I?",
+   "answers": [
+    [
+     "You are the unborn self that wears the body for a while.",
+     "Gita 2.20 to 2.22"
+    ],
+    [
+     "You are not this and not this. You are the seer who can’t be seen.",
+     "Brihadaranyaka 3.7.23, 3.9.26"
+    ],
+    [
+     "Look for a fixed self, and you find only changing processes. Do not cling to any of them as “mine”.",
+     "Anattalakkhana Sutta"
+    ],
+    [
+     "You are your soul. Care for it before money or reputation.",
+     "Apology 29d to 30b"
+    ],
+    [
+     "You are a small part of a large whole, with a reasoning mind to govern.",
+     "Meditations 2.2 to 2.4"
+    ]
+   ],
+   "meet": "All five say that you are not your status or possessions. They part on what is left: an eternal self, a soul, a rational mind or no fixed self at all."
+  },
+  {
+   "q": "How should I face death?",
+   "answers": [
+    [
+     "Death is certain for the born. Do your duty without grief for what can’t be avoided.",
+     "Gita 2.27"
+    ],
+    [
+     "The self moves on, shaped by what it has done and desired.",
+     "Brihadaranyaka 4.4.3 to 4.4.5"
+    ],
+    [
+     "All that is put together falls apart. Practise with care.",
+     "Mahaparinibbana Sutta"
+    ],
+    [
+     "Nobody knows that death is an evil. To fear it is to claim a knowledge we don’t have.",
+     "Apology 29a"
+    ],
+    [
+     "It is a work of nature, like birth. Meet it as you would any other natural thing.",
+     "Meditations 9.3"
+    ]
+   ],
+   "meet": "None of them tells you to look away. Krishna and Yajnavalkya speak of what continues, Socrates admits that he does not know, and Marcus is calm either way."
+  },
+  {
+   "q": "What makes a good life?",
+   "answers": [
+    [
+     "Do your own work well, without greed for its reward, and wish all beings well.",
+     "Gita 2.47, 12.13"
+    ],
+    [
+     "Things are loved for the sake of the self. So know the self.",
+     "Brihadaranyaka 2.4.5"
+    ],
+    [
+     "Right view, right speech, right action and the rest of the eightfold path.",
+     "Dhammacakkappavattana Sutta"
+    ],
+    [
+     "Examine yourself and others every day. Virtue matters more than safety.",
+     "Apology 38a, 28b"
+    ],
+    [
+     "Do what is just now, and be content with a clear conscience.",
+     "Meditations 7.54"
+    ]
+   ],
+   "meet": "Everyone here links goodness to inner freedom. They differ on the way there: devotion and action, knowledge, training or honest questioning."
+  },
+  {
+   "q": "What should I do with anger?",
+   "answers": [
+    [
+     "See where it starts, in dwelling and desire. Cut the chain early.",
+     "Gita 2.62 to 2.63"
+    ],
+    [
+     "When desires held in the heart are let go, nothing remains to feed it.",
+     "Brihadaranyaka 4.4.7"
+    ],
+    [
+     "Hatred is never stilled by hatred, only by its absence.",
+     "Dhammapada 5"
+    ],
+    [
+     "Never return a wrong for a wrong, whatever was done to you.",
+     "Crito 49c to 49d"
+    ],
+    [
+     "You will meet rude people today. They act from ignorance, and you were made to work together.",
+     "Meditations 2.1"
+    ]
+   ],
+   "meet": "This is where they come closest. Anger comes from how we see, and paying it back only spreads it."
+  }
+ ],
+ "ideas": [
+  {
+   "name": "Atman",
+   "about": "The innermost self, the one who is aware.",
+   "links": [
+    "Brahman",
+    "Moksha",
+    "Maya",
+    "Consciousness"
+   ],
+   "cards": [
+    "birds",
+    "kena"
+   ]
+  },
+  {
+   "name": "Brahman",
+   "about": "The ultimate reality from which everything comes and in which it rests.",
+   "links": [
+    "Atman",
+    "Maya",
+    "Om",
+    "Bhakti"
+   ],
+   "cards": [
+    "taitt",
+    "aham"
+   ]
+  },
+  {
+   "name": "Maya",
+   "about": "The power by which the one appears as many. Advaita calls the world an appearance. Other schools say that it is real.",
+   "links": [
+    "Brahman",
+    "Atman",
+    "Jnana"
+   ],
+   "cards": [
+    "asato",
+    "isha1"
+   ]
+  },
+  {
+   "name": "Moksha",
+   "about": "Freedom from the cycle of birth and death, and from the sorrow of not knowing yourself.",
+   "links": [
+    "Jnana",
+    "Bhakti",
+    "Samsara",
+    "Atman"
+   ],
+   "cards": [
+    "asato",
+    "anand"
+   ]
+  },
+  {
+   "name": "Karma",
+   "about": "Action, and the way it shapes what comes next.",
+   "links": [
+    "Dharma",
+    "Samsara",
+    "Yoga"
+   ],
+   "cards": [
+    "g247",
+    "g308"
+   ]
+  },
+  {
+   "name": "Dharma",
+   "about": "What holds life together: duty, rightness and your own proper work.",
+   "links": [
+    "Karma",
+    "Yoga",
+    "Moksha"
+   ],
+   "cards": [
+    "g335",
+    "g308"
+   ]
+  },
+  {
+   "name": "Yoga",
+   "about": "Joining. In the Gita it is balance of mind and skill in action.",
+   "links": [
+    "Karma",
+    "Bhakti",
+    "Jnana",
+    "Dharma"
+   ],
+   "cards": [
+    "g248",
+    "g250",
+    "g635"
+   ]
+  },
+  {
+   "name": "Bhakti",
+   "about": "Loving devotion to God, one of the Gita’s great paths.",
+   "links": [
+    "Yoga",
+    "Moksha",
+    "Brahman"
+   ],
+   "cards": [
+    "isha1",
+    "g270"
+   ]
+  },
+  {
+   "name": "Jnana",
+   "about": "Knowledge that sees directly and is not only learned.",
+   "links": [
+    "Moksha",
+    "Maya",
+    "Yoga",
+    "Consciousness"
+   ],
+   "cards": [
+    "tat",
+    "kena"
+   ]
+  },
+  {
+   "name": "Samsara",
+   "about": "The turning wheel of birth, death and rebirth.",
+   "links": [
+    "Karma",
+    "Moksha"
+   ],
+   "cards": [
+    "g222",
+    "g220"
+   ]
+  },
+  {
+   "name": "Om",
+   "about": "The sound that stands for the whole of reality.",
+   "links": [
+    "Brahman",
+    "Consciousness"
+   ],
+   "cards": [
+    "mandu"
+   ]
+  },
+  {
+   "name": "Consciousness",
+   "about": "Waking, dream, deep sleep, and turiya, the fourth, in which they appear.",
+   "links": [
+    "Atman",
+    "Om",
+    "Jnana"
+   ],
+   "cards": [
+    "mandu",
+    "kena"
+   ]
+  }
+ ],
+ "tales": [
+  {
+   "title": "The boy who questioned Death",
+   "from": "Katha Upanishad",
+   "card": "shreya",
+   "scenes": [
+    "Vajashravasa performs a great sacrifice in which he must give away all he owns. His son Nachiketa sees that the cows he gives are old, dry and worn out.",
+    "The boy thinks: I am his too. “Father, to whom will you give me?” He asks a second time, and a third. His father answers in anger, “I give you to Death.”",
+    "Nachiketa keeps his father’s word and goes to the house of Yama. Yama is away. The boy waits at the door for three nights without food.",
+    "Yama is ashamed to have kept a guest waiting and grants three wishes. For the third, the boy asks what remains when a person dies. Yama offers horses, gold and long life instead.",
+    "“Keep your horses,” says Nachiketa. “They last until tomorrow.” Yama is delighted. Here is someone who prefers the good to the pleasant, and so the teaching begins."
+   ]
+  },
+  {
+   "title": "Between two armies",
+   "from": "Bhagavad Gita, chapters 1, 2 and 18",
+   "card": "g247",
+   "scenes": [
+    "On the field of Kurukshetra two armies face each other. They are cousins. Conches sound, and the ground shakes.",
+    "Arjuna asks Krishna, his friend and charioteer, to drive between the lines. He wants to see whom he must fight.",
+    "He sees teachers, uncles and brothers. His mouth goes dry, his skin burns, and the bow Gandiva slips from his hand. “I will not fight,” he says, and sits down.",
+    "Krishna does not hand him an easy answer. He speaks of the self that cannot be killed, of work without greed for reward, of knowledge and of love.",
+    "At the end Krishna says: reflect on this fully, then do as you wish. Arjuna stands. “My confusion is gone,” he says. The choice is his own."
+   ]
+  },
+  {
+   "title": "Salt in the water",
+   "from": "Chandogya Upanishad, chapter 6",
+   "card": "tat",
+   "scenes": [
+    "Shvetaketu comes home at 24, after twelve years of study, and he is very proud of it. His father Uddalaka asks, “Did you learn that by which the unknown becomes known?” He did not.",
+    "“Bring a fruit of the banyan. Break it. Break a seed. What do you see?” “Nothing, sir.” “From that nothing you cannot see, this whole great tree stands.”",
+    "“Put this salt in water, and come back in the morning.” In the morning his father asks for the salt. It has dissolved, and he can’t find it.",
+    "“Sip from the top. From the middle. From the bottom.” “Salty,” he says each time. It is everywhere in the water, though he can’t see it.",
+    "“In the same way, my dear, you do not see Being here, but it is here. That subtle essence is the self of all this. That is the truth. You are that, Shvetaketu.”"
+   ]
+  }
+ ],
+ "symbols": {
+  "bow": "M14 6c22 6 22 30 0 36M14 6v36M8 24h32M34 18l6 6-6 6",
+  "path": "M20 44c0-12 16-12 8-22s-8-8-4-18M30 44c2-12 10-14 4-24M8 14l4-6 4 6M12 14v6",
+  "wheel": "M7 24a17 17 0 1 0 34 0a17 17 0 1 0 -34 0ZM20 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM24 7v13M24 28v13M7 24h13M28 24h13M12 12l9 9M27 27l9 9M36 12l-9 9M21 27l-9 9",
+  "pot": "M16 10h16M18 10c0 6-10 8-10 18s8 14 16 14 16-4 16-14-10-12-10-18M9 25c8 5 22 5 30 0",
+  "rise": "M24 42V20M14 30l10-10 10 10M8 42h32M24 6v5M10 11l4 4M38 11l-4 4",
+  "season": "M6 24a18 18 0 1 0 36 0a18 18 0 1 0 -36 0ZM24 6v36M24 15l10-5M24 24l16-3M24 33l12 3M10 24a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",
+  "scale": "M24 7v34M14 41h20M8 14h32M8 14 3 27h10ZM40 14l-5 13h10Z",
+  "flame": "M24 4c4 10 14 14 14 26a14 14 0 0 1-28 0c0-7 5-9 6-16 4 2 5 5 5 8 3-4 4-10 3-18ZM24 42c-8-4-5-11 0-15 5 4 8 11 0 15",
+  "wave": "M4 18c7-9 13-9 20 0s13 9 20 0M4 29c7-9 13-9 20 0s13 9 20 0M4 40c7-9 13-9 20 0s13 9 20 0M24 4v5",
+  "steps": "M6 42h10V32h9V22h9V12h9M10 24a7 7 0 1 1 0-.1",
+  "salt": "M9 14h30l-4 28H13ZM11 22c8-4 16 5 26 0M19 30a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM27 34a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM28 28a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM24 3v6M18 5l2 4M30 5l-2 4",
+  "sunm": "M15 24a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5M22 24a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",
+  "birds": "M4 34h40M14 34c-6-6-4-14 3-15l4 3-4 2c4 6 0 10-3 10M34 34c6-6 4-14-3-15l-4 3 4 2c-4 6 0 10 3 10M24 34v10M30 14c2-6 7-8 11-7-1 5-5 8-11 7M18 13C16 7 11 5 7 6c1 5 5 8 11 7",
+  "ear": "M14 20C14 2 38 4 36 20c-1 9-9 9-10 17-1 7-10 7-10 0M20 20c0-9 11-9 10 0-1 5-7 5-6 10M4 18v12M9 22v4",
+  "chariot": "M8 35a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM16 27v16M8 35h16M4 27h24l4-12M28 27l16 5M8 27V15h12v12M14 15V5l9 3-9 3",
+  "fork": "M24 44V28C24 18 10 20 10 6M24 28c0-10 14-8 14-22M5 11l5-6 5 6M33 11l5-6 5 6",
+  "dawn": "M4 34h40M10 41h28M12 34a12 12 0 0 1 24 0M24 8v8M8 16l6 5M40 16l-6 5M3 27h5M40 27h5",
+  "lotus": "M24 38C14 32 14 18 24 8c10 10 10 24 0 30ZM24 38C10 40 4 30 4 20c8 0 13 3 14 8M24 38c14 2 20-8 20-18-8 0-13 3-14 8",
+  "cloth": "M16 6 4 14l5 8 5-3v23h20V19l5 3 5-8-12-8c-3 6-13 6-16 0Z",
+  "lamp": "M6 28c4 12 32 12 36 0ZM24 38v5M14 44h20M24 24c-7-5-3-11 0-18 3 7 7 13 0 18Z",
+  "dharma": "M6 24a18 18 0 1 0 36 0a18 18 0 1 0 -36 0ZM12 24a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM21 24a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM24 6v15M24 27v15M6 24h15M27 24h15M11 11l11 11M26 26l11 11M37 11 26 22M22 26 11 37",
+  "mirror": "M11 18a13 14 0 1 0 26 0a13 14 0 1 0 -26 0ZM24 32v13M19 45h10M18 14c2-4 5-5 8-5",
+  "circle": "M13 24a11 11 0 1 0 22 0a11 11 0 1 0 -22 0ZM22 24a2 2 0 1 0 4 0a2 2 0 1 0 -4 0ZM5 8h4M7 6v4M39 40h4M41 5v4M39 7h4M6 38l3 3M9 38l-3 3",
+  "column": "M10 8h28M12 8c0 5 24 5 24 0M15 13v24M21 14v23M27 14v23M33 13v24M11 37h26v6H11Z",
+  "drop": "M24 4c10 14 14 18 14 25a14 14 0 0 1-28 0c0-7 4-11 14-25ZM17 30c0 4 3 7 7 7",
+  "hands": "M6 28c4-4 9 0 12 4M42 28c-4-4-9 0-12 4M6 28c0 10 8 14 18 14s18-4 18-14M24 25c-6-7-6-12 0-18 6 6 6 11 0 18",
+  "rings": "M12 17a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM5 29a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM19 29a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z",
+  "infin": "M24 24C18 14 4 14 4 24s14 10 20 0 20-10 20 0-14 10-20 0ZM24 6v4M24 38v4",
+  "om": "M10 14c4-6 14-5 14 2 0 5-5 6-8 6 5 0 10 2 10 9 0 10-15 11-19 3M24 24c6-6 8 2 12 0 5-3 7 2 7 6 0 6-6 8-9 4M28 10c3 5 11 5 14 0M33.5 6a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z",
+  "bliss": "M24 44V26M24 26C10 28 6 18 8 10c10 0 16 6 16 16ZM24 26c14 2 18-8 16-16-10 0-16 6-16 16ZM24 14V4M24 38c-6 0-10-2-12-6M24 38c6 0 10-2 12-6",
+  "feather": "M24 45V20M24 32c-14-6-13-22 0-28 13 6 14 22 0 28ZM17 17a7 8 0 1 0 14 0a7 8 0 1 0 -14 0ZM21 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM24 38l-8-5M24 38l8-5",
+  "fire": "M8 32h32l-5 11H13ZM24 28c-9-5-5-13 0-22 5 9 9 17 0 22ZM13 28c-3-4-1-8 1-11M35 28c3-4 1-8-1-11"
+ }
+}

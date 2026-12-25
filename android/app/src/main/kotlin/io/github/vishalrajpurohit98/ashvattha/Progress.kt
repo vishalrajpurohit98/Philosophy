@@ -1,0 +1,113 @@
+package io.github.vishalrajpurohit98.ashvattha
+
+import android.util.AtomicFile
+import androidx.compose.runtime.Immutable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.Executors
+
+@Immutable data class Note(val card: String, val text: String, val at: Long)
+@Immutable data class Done(val card: String, val at: Long)
+@Immutable data class Msg(val user: Boolean, val text: String)
+
+/** Everything the reader has done. The backup format is the same as the website's. */
+@Immutable
+data class Progress(
+    val read: Set<String> = emptySet(), val fav: Set<String> = emptySet(),
+    val notes: List<Note> = emptyList(), val done: List<Done> = emptyList(),
+    val lit: Set<Int> = emptySet(), val draft: Map<String, String> = emptyMap(),
+    val chat: Map<String, List<Msg>> = emptyMap(), val backup: Long = 0, val saved: Long = 0,
+) {
+    val leaves get() = notes.size + done.size
+    fun doneToday(card: String) = done.any { it.card == card && day(it.at) == LocalDate.now() }
+
+    fun merge(o: Progress) = copy(
+        read = read + o.read, fav = fav + o.fav, lit = lit + o.lit,
+        notes = (notes + o.notes).distinct(), done = (done + o.done).distinct(), draft = o.draft + draft,
+        chat = (chat.keys + o.chat.keys).associateWith { k -> maxOf(chat[k].orEmpty(), o.chat[k].orEmpty(), compareBy { it.size }) },
+    )
+
+    fun summary(): String {
+        fun n(c: Int, w: String) = "$c $w${if (c == 1) "" else "s"}"
+        return listOf(n(read.size, "card") + " read", "${fav.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
+    }
+
+    fun json(): JSONObject = JSONObject()
+        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList()))
+        .put("notes", JSONArray(notes.map { JSONObject().put("card", it.card).put("t", it.at).put("text", it.text) }))
+        .put("done", JSONArray(done.map { JSONObject().put("card", it.card).put("t", it.at) }))
+        .put("draft", JSONObject(draft)).put("backup", backup).put("saved", saved)
+        .put("chat", JSONObject(chat.mapValues { (_, l) -> JSONArray(l.map { JSONObject().put("r", if (it.user) "user" else "assistant").put("c", it.text) }) }))
+
+    companion object {
+        fun day(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()
+
+        /** Reads saved data or a backup, and leaves out anything that is damaged or unknown. */
+        fun from(o: JSONObject?, known: Set<String>): Progress {
+            if (o == null) return Progress()
+            fun list(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.opt(it) } }.orEmpty()
+            fun ids(k: String) = list(k).filterIsInstance<String>().filter { it in known }.toSet()
+            fun entries(k: String) = list(k).filterIsInstance<JSONObject>().filter { it.optString("card") in known && it.optLong("t") > 0 }
+            fun <T> map(k: String, f: (JSONObject, String) -> T?) = o.optJSONObject(k)?.let { m ->
+                m.keys().asSequence().filter { it in known }.mapNotNull { id -> f(m, id)?.let { id to it } }.toMap()
+            }.orEmpty()
+            return Progress(
+                ids("read"), ids("fav"),
+                entries("notes").map { Note(it.getString("card"), it.optString("text").take(4000), it.getLong("t")) },
+                entries("done").map { Done(it.getString("card"), it.getLong("t")) },
+                list("lit").mapNotNull { (it as? Number)?.toInt() }.filter { it in 0..5 }.toSet(),
+                map("draft") { m, id -> m.optString(id).take(2000) },
+                map("chat") { m, id ->
+                    m.optJSONArray(id)?.let { a ->
+                        (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("r") in setOf("user", "assistant") }
+                            .map { Msg(it.getString("r") == "user", it.optString("c").take(20000)) }.takeLast(60)
+                    }
+                },
+                o.optLong("backup"), o.optLong("saved"),
+            )
+        }
+    }
+}
+
+class BadBackup(message: String) : Exception(message)
+class Backup(val made: String, val progress: Progress)
+
+/** Keeps the progress in memory and writes every change to one file, in the background and never half-written. */
+class Store(dir: File, private val known: Set<String>) {
+    private val file = AtomicFile(File(dir, "progress.json"))
+    private val writer = Executors.newSingleThreadExecutor()
+    private val state = MutableStateFlow(
+        try { Progress.from(JSONObject(String(file.readFully())), known) } catch (e: IOException) { Progress() } catch (e: JSONException) { Progress() }
+    )
+    val progress = state.asStateFlow()
+
+    fun update(f: (Progress) -> Progress) {
+        val old = state.value
+        val new = f(old)
+        if (new == old) return
+        state.value = new.copy(saved = System.currentTimeMillis())
+        val snapshot = state.value
+        writer.execute {
+            if (state.value !== snapshot) return@execute // a newer change is already waiting
+            val out = file.startWrite()
+            try { out.write(snapshot.json().toString().toByteArray()); file.finishWrite(out) } catch (e: IOException) { file.failWrite(out) }
+        }
+    }
+
+    fun pack(): String = JSONObject().put("app", "ashvattha").put("version", 2).put("made", Instant.now().toString()).put("data", state.value.json()).toString(1)
+
+    fun unpack(text: String): Backup {
+        val o = try { JSONObject(text.trim()) } catch (e: JSONException) { throw BadBackup("This is not a complete backup. Check that all the text is there.") }
+        val data = o.optJSONObject("data")
+        if (o.optString("app") != "ashvattha" || data == null) throw BadBackup("This file is not a backup from this app.")
+        return Backup(o.optString("made"), Progress.from(data, known))
+    }
+}

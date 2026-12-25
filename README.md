@@ -19,7 +19,14 @@ Pages must be switched on once: **Settings > Pages > Build and deployment > Sour
 
 ## Android app
 
-`android/` is a small app that shows the same page as the website. The **Build APK** workflow builds it on each push that changes the app, and opens it on an emulator as a test.
+`android/` is a native app written in **Kotlin** with **Jetpack Compose**. It has no web page inside. The **Build APK** workflow tests every screen, builds the app on each push that changes it and opens it on an emulator.
+
+Its words, card pictures and symbols come from `site/index.html`. After you change them there, run:
+
+```
+node scripts/export.mjs      # writes content.json for the app
+python3 scripts/scenes.py    # only if a story picture changed
+```
 
 **Get the APK:** open the latest run under **Actions > Build APK**, download **ashvattha-apk**, unzip it and open the `.apk` on your phone. Android asks you to allow installs from that source.
 
@@ -48,7 +55,7 @@ Run `node scripts/check.mjs` after an edit.
 
 ## Privacy
 
-Progress and API keys stay in the reader's browser. A key is stored unencrypted, is sent only to the provider the reader picks and is never part of a backup. Never put a key in this repository.
+Progress and API keys stay in the reader's browser. The website stores a key unencrypted, and the Android app encrypts it. A key is sent only to the provider the reader picks and is never part of a backup. Never put a key in this repository.
 
 ## Accuracy
 

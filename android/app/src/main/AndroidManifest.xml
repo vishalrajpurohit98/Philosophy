@@ -4,17 +4,17 @@
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
-    <!-- allowBackup is off because the reader's API key lives in the page's storage. -->
+    <!-- Automatic cloud backup is off: reflections and chats are private, and the app has its own backup. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/no_backup"
-        android:enableOnBackInvokedCallback="false"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network"
         android:theme="@style/App">
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|fontScale"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

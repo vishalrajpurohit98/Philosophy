@@ -19,12 +19,21 @@ jobs:
       VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
-      - run: node scripts/check.mjs
+      - run: node scripts/check.mjs && node scripts/export.mjs --check
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test every screen
+        working-directory: android
+        run: ./gradlew testDebugUnitTest
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: android/app/build/shots/
 
       # With the four signing secrets every build has the same key, so a new APK installs over the old one.
       - name: Prepare the signing key
@@ -48,9 +57,9 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon lintRelease assembleRelease
+          ./gradlew lintRelease assembleRelease
           mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk "../out/ashvattha-1.0.$VERSION_CODE.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../out/ashvattha-2.0.$VERSION_CODE.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: ashvattha-apk
