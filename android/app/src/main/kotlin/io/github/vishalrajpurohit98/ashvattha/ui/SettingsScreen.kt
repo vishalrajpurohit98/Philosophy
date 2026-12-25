@@ -1,5 +1,21 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import java.time.LocalTime
+import io.github.vishalrajpurohit98.ashvattha.Reminder
+import io.github.vishalrajpurohit98.ashvattha.DailyWidget
+import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.selection.toggleable
+import android.os.Build
+import android.Manifest
 import android.content.ClipData
 import android.content.Context
 import android.net.Uri
@@ -92,6 +108,18 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading("Settings", style = Type.display) }
         Column(Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(16.dp)) {
             Section("Theme") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ThemeMode.entries.forEach { t -> Choice(t.label, m.theme == t) { m.pickTheme(t) } } } }
+            Section("Language") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Choice("English", !m.content.hinglish) { m.pickLanguage(false) }; Choice("Hinglish", m.content.hinglish) { m.pickLanguage(true) } }
+                Text("For meanings, explanations, stories and practices. Card titles and buttons stay in English.", color = tones.soft, style = Type.label)
+            }
+            Section("Text size") {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { TextSize(m, tones.bg) }
+                Reading(m) { Text(m.daily.meaning, color = tones.ink, style = Type.body) }
+            }
+            Section("Daily reminder") { ReminderChoice(m) }
+            if (remember { DailyWidget.canAdd(context) }) Section("Home screen widget") {
+                Text("Shows today’s card without opening the app.", color = tones.ink, style = Type.body); QuietButton("Add the widget") { DailyWidget.add(context) }
+            }
             Section("Your progress") {
                 Text("Saved on this phone after every change.", color = tones.ink, style = Type.body)
                 Text(p.summary(), color = tones.soft, style = Type.label)
@@ -138,6 +166,29 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+private fun clock(at: Int): String = LocalTime.of(at / 60, at % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+
+/** Turns the reminder on or off and sets its time. Also used by the welcome. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderChoice(m: AppModel) {
+    val context = LocalContext.current
+    var wanted by rememberSaveable { mutableIntStateOf(8 * 60) }; var picking by rememberSaveable { mutableStateOf(false) }; var blocked by remember { mutableStateOf(false) }
+    val on = m.remindAt >= 0
+    fun start(at: Int) { wanted = at; if (Reminder.allowed(context)) { blocked = false; m.remind(at) } else blocked = true }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start(wanted) }
+    fun request(at: Int) { wanted = at; if (Build.VERSION.SDK_INT >= 33 && !Reminder.allowed(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else start(at) }
+    Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { if (it) request(wanted) else m.remind(-1) }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Text("One quiet notification a day", Modifier.weight(1f), tones.ink, style = Type.body); Switch(on, null)
+    }
+    if (on) QuietButton("At ${clock(m.remindAt)}  (change)") { picking = true }
+    Text(if (blocked) "Notifications are off for this app. Turn them on in your phone’s settings, then try again." else if (on) "It makes no sound. To save battery, Android may show it a little late." else "It shows the day’s line, without a sound.", color = if (blocked) tones.accent else tones.soft, style = Type.label)
+    if (picking) {
+        val state = rememberTimePickerState(m.remindAt.coerceAtLeast(0) / 60, m.remindAt.coerceAtLeast(0) % 60)
+        AlertDialog({ picking = false }, confirmButton = { TextButton({ picking = false; request(state.hour * 60 + state.minute) }) { Text("Set") } }, dismissButton = { TextButton({ picking = false }) { Text("Cancel") } }, text = { TimePicker(state) })
     }
 }
 

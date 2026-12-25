@@ -47,10 +47,10 @@ fun Journey(m: AppModel, p: Progress, go: (String) -> Unit) = LazyColumn(Modifie
     item { TopLine("Journey", m.droneOn, m::toggleDrone) { go("settings") } }
     item { Text("Six places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
     itemsIndexed(m.content.places, key = { _, x -> x.name }) { i, place ->
-        val cards = remember(i) { m.content.inPlace(i) }
+        val cards = remember(i, m.content) { m.content.inPlace(i) }
         val n = cards.count { it.id in p.read }
         Column(Modifier.padding(top = 22.dp)) {
-            Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Round).landscape(cards[2].art, low = true).heightIn(min = 170.dp), Alignment.BottomStart) {
+            Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Round).landscape(m.content.face(i).art, low = true).heightIn(min = 170.dp), Alignment.BottomStart) {
                 Column(Modifier.padding(20.dp), Arrangement.spacedBy(6.dp)) {
                     Heading(place.name, color = Color.White)
                     Text(place.about, color = Color.White.copy(alpha = .92f), style = Type.label)
@@ -72,11 +72,11 @@ private fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).repl
 fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     var find by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
-    val index = remember { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
+    val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
     val stories = filter == "Stories"
     val word = plain(find.trim())
-    val found = remember(word, filter, p.fav) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.group == filter)) && word in t }.map { it.first } }
-    val tales = remember(word, filter) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
+    val found = remember(word, filter, p.fav, m.content) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.group == filter)) && word in t }.map { it.first } }
+    val tales = remember(word, filter, m.content) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
     val focus = LocalFocusManager.current
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }

@@ -48,6 +48,8 @@ Then add these under **Settings > Secrets and variables > Actions**. Never commi
 
 **Public release:** with the key in place, push a tag such as `v1.0`. The workflow adds the APK to a GitHub release.
 
+**In the app only:** Hinglish text, a daily reminder, a home screen widget, sharing a card as a picture, a reading view and text size. The Hinglish text is in `content/hinglish.mjs`; run `node scripts/export.mjs` after a change.
+
 ## Change the content
 
 Cards, stories, places and ideas are plain data in the `<script id="data">` block of `site/index.html`.

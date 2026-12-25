@@ -1,1 +1,7 @@
-<resources><string name="app_name">Ashvattha</string></resources>
+<resources>
+    <string name="app_name">Ashvattha</string>
+    <string name="widget_about">Today’s card on your home screen</string>
+    <string name="widget_title">Act, then let go</string>
+    <string name="widget_meaning">Your claim is on the action alone, never on its fruits.</string>
+    <string name="widget_from">Gita 2.47</string>
+</resources>

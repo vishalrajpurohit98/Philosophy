@@ -1,0 +1,1 @@
+<resources><style name="Widget"><item name="android:clipToOutline">true</item><item name="android:background">@drawable/widget_shape</item></style></resources>

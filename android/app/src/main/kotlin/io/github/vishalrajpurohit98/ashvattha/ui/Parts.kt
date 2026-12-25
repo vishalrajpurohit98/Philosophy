@@ -1,5 +1,11 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -59,14 +65,26 @@ fun Modifier.press(label: String? = null, onClick: () -> Unit): Modifier {
     return graphicsLayer { scaleX = s; scaleY = s }.clickable(touch, null, onClickLabel = label, role = Role.Button, onClick = onClick)
 }
 
+/** Where each open card grew from. */
+class Origins { var next: Pair<String, Rect>? = null; val of = HashMap<String, Rect>() }
+val LocalOrigins = staticCompositionLocalOf { Origins() }
+
+/** Like [press], and the card screen will grow out of this spot. */
+@Composable
+fun Modifier.growing(card: String, onClick: () -> Unit): Modifier {
+    val origins = LocalOrigins.current; val here = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    return onGloballyPositioned { here[0] = it }.press { here[0]?.takeIf { it.isAttached }?.let { origins.next = card to Rect(it.positionInRoot(), it.size.toSize()) }; onClick() }
+}
+
 @Composable
 fun WisdomCard(c: Card, content: Content, read: Boolean, modifier: Modifier, title: String = c.title, style: TextStyle = Type.heading, onClick: () -> Unit) =
-    Box(modifier.press(onClick = onClick).aspectRatio(5 / 7f).graphicsLayer { shape = Round; clip = true; compositingStrategy = CompositingStrategy.Offscreen }.landscape(c.art)) { CardFace(c, content, read, title, style) }
+    Box(modifier.growing(c.id, onClick).aspectRatio(5 / 7f).graphicsLayer { shape = Round; clip = true; compositingStrategy = CompositingStrategy.Offscreen }.landscape(c.art)) { CardFace(c, content, read, title, style) }
 
 @Composable
 fun BoxScope.CardFace(c: Card, content: Content, read: Boolean, title: String, style: TextStyle, pad: Dp = 16.dp) {
-    Glyph(content.symbols.getValue(c.symbol), Color.White, Modifier.padding(pad).size(28.dp), 48f, 2.6f)
-    if (read) Glyph(Icons.CHECK, Color.White, Modifier.align(Alignment.TopEnd).padding(pad).size(22.dp).semantics { contentDescription = "Read" }, stroke = 2.4f)
+    // The dark disc keeps the white lines clear on any sky.
+    Box(Modifier.padding(pad - 4.dp).size(40.dp).clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)), Alignment.Center) { Glyph(content.symbols.getValue(c.symbol), Color.White, Modifier.size(25.dp), 48f, 3f) }
+    if (read) Box(Modifier.align(Alignment.TopEnd).padding(pad - 4.dp).size(28.dp).clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).semantics { contentDescription = "Read" }, Alignment.Center) { Glyph(Icons.CHECK, Color.White, Modifier.size(17.dp), stroke = 3f) }
     Column(Modifier.align(Alignment.BottomStart).padding(pad)) {
         Text(title, style = style, color = Color.White, maxLines = 4, overflow = TextOverflow.Ellipsis)
         Text(c.shortRef, Modifier, Color.White.copy(alpha = .88f), style = Type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)

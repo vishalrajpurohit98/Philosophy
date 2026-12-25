@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha
 
+import java.time.LocalDate
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import org.json.JSONArray
@@ -25,15 +26,18 @@ import org.json.JSONObject
 @Immutable data class Tale(val title: String, val from: String, val card: String, val scenes: List<String>)
 
 @Immutable
-class Content(json: String) {
+class Content(json: String, val hinglish: Boolean = false) {
     private val o = JSONObject(json)
+    /** The Hinglish text, or null for English. Titles, names and sources are the same in both. */
+    private val hi: JSONObject? = if (hinglish) o.getJSONObject("hinglish") else null
     val cards = o.getJSONArray("cards").objects().mapIndexed { i, c ->
+        val x = hi?.getJSONObject("cards")?.getJSONObject(c.getString("id"))
         val a = c.getJSONObject("art"); val s = c.getJSONObject("story"); val sun = a.getJSONArray("sun")
         Card(
             c.getString("id"), c.getInt("place"), c.getString("source"), c.getString("symbol"), c.getString("title"), c.getString("ref"),
-            c.getString("original"), c.getString("lang"), c.getString("translit"), c.getString("meaning"), c.getString("why"),
-            c.getJSONArray("views").pairs(), c.getString("now"), c.getString("practice"), c.getJSONArray("moods").strings(),
-            Story(s.getString("title"), s.getString("from"), s.getString("text"), s.getInt("tale")),
+            c.getString("original"), c.getString("lang"), c.getString("translit"), (x ?: c).getString("meaning"), (x ?: c).getString("why"),
+            c.getJSONArray("views").pairs().mapIndexed { n, v -> v.first to (x?.getJSONArray("views")?.getString(n) ?: v.second) }, (x ?: c).getString("now"), (x ?: c).getString("practice"), c.getJSONArray("moods").strings(),
+            Story(x?.getString("title") ?: s.getString("title"), s.getString("from"), x?.getString("story") ?: s.getString("text"), s.getInt("tale")),
             Art(
                 a.getJSONArray("sky").strings(), sun.getDouble(0).toFloat(), sun.getDouble(1).toFloat(), sun.getDouble(2).toFloat(), sun.getString(3),
                 a.getString("deep"), a.getJSONArray("ink").strings(),
@@ -41,22 +45,33 @@ class Content(json: String) {
             ), i,
         )
     }
-    val places = o.getJSONArray("places").objects().map { Place(it.getString("name"), it.getString("about"), it.getString("symbol")) }
+    val places = o.getJSONArray("places").objects().mapIndexed { i, it -> Place(it.getString("name"), hi?.getJSONArray("places")?.getString(i) ?: it.getString("about"), it.getString("symbol")) }
     val moods = o.getJSONArray("moods").strings()
     val sages = o.getJSONArray("sages").objects().map { Sage(it.getString("name"), it.getString("symbol"), it.getString("back"), it.getString("ink")) }
-    val questions = o.getJSONArray("questions").objects().map { Question(it.getString("q"), it.getJSONArray("answers").pairs(), it.getString("meet")) }
-    val ideas = o.getJSONArray("ideas").objects().map { Idea(it.getString("name"), it.getString("about"), it.getJSONArray("links").strings(), it.getJSONArray("cards").strings()) }
-    val tales = o.getJSONArray("tales").objects().map { Tale(it.getString("title"), it.getString("from"), it.getString("card"), it.getJSONArray("scenes").strings()) }
+    val questions = o.getJSONArray("questions").objects().mapIndexed { i, it ->
+        val x = hi?.getJSONArray("questions")?.getJSONObject(i)
+        Question((x ?: it).getString("q"), it.getJSONArray("answers").pairs().mapIndexed { n, a -> (x?.getJSONArray("answers")?.getString(n) ?: a.first) to a.second }, (x ?: it).getString("meet"))
+    }
+    val ideas = o.getJSONArray("ideas").objects().map { Idea(it.getString("name"), hi?.getJSONObject("ideas")?.getString(it.getString("name")) ?: it.getString("about"), it.getJSONArray("links").strings(), it.getJSONArray("cards").strings()) }
+    val tales = o.getJSONArray("tales").objects().mapIndexed { i, it ->
+        val x = hi?.getJSONArray("tales")?.getJSONObject(i) ?: it
+        Tale(x.getString("title"), it.getString("from"), it.getString("card"), x.getJSONArray("scenes").strings())
+    }
     val symbols = o.getJSONObject("symbols").let { s -> s.keys().asSequence().associateWith { s.getString(it) } }
 
     private val byId = cards.associateBy { it.id }
     fun card(id: String) = byId[id]
     fun inPlace(p: Int) = cards.filter { it.place == p }
+    /** The card whose picture stands for a place. */
+    fun face(p: Int) = inPlace(p)[listOf(0, 1, 0, 1, 0, 4)[p]]
     /** An idea is linked if either side names the other. */
     fun linked(name: String) = (ideas.first { it.name == name }.links + ideas.filter { name in it.links }.map { it.name }).distinct()
 
+    /** The card of the day. Everybody gets the same one, and all thirty come round in a month. */
+    fun daily(day: LocalDate = LocalDate.now()) = cards[((day.toEpochDay() * 7) % 30).toInt()]
+
     companion object {
-        fun load(c: Context) = Content(c.assets.open("content.json").bufferedReader().use { it.readText() })
+        fun load(c: Context, hinglish: Boolean = false) = Content(c.assets.open("content.json").bufferedReader().use { it.readText() }, hinglish)
     }
 }
 

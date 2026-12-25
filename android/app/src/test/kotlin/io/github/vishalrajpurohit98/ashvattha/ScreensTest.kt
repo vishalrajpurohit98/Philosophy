@@ -1,5 +1,12 @@
 package io.github.vishalrajpurohit98.ashvattha
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.ViewModelProvider
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
+import org.robolectric.RuntimeEnvironment
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.semantics.SemanticsActions
@@ -34,11 +41,21 @@ import kotlin.concurrent.thread
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h914dp-420dpi")
 class ScreensTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    private val ui = createAndroidComposeRule<MainActivity>()
+    /** Every test but the one for the welcome starts as a reader who has seen it. */
+    private val seen = TestRule { base, d -> object : Statement() { override fun evaluate() {
+        val app = RuntimeEnvironment.getApplication()
+        // Android keeps the first test's Application here for the whole run, and with it the saved choices.
+        ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance").apply { isAccessible = true }.set(null, null)
+        Prefs(app).welcomed = d.methodName != "welcomeANewReader"; base.evaluate() } } }
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(seen).around(ui)
 
     private fun shot(name: String) {
         // Pictures load on another thread, which the test clock does not know about.
         repeat(6) { Thread.sleep(60); ui.waitForIdle() }
+        shotNow(name)
+    }
+    private fun shotNow(name: String) {
         val b = ui.runOnUiThread { ui.activity.window.decorView.let { v -> Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888).also { v.draw(Canvas(it)) } } }
         File("build/shots").apply { mkdirs() }.resolve("$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
     }
@@ -54,10 +71,10 @@ class ScreensTest {
         text("What is on your mind?").there(); shot("01-today")
         tap("Anger"); shot("02-anger")
         ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); shot("03-turned")
-        tap("Read more"); icon("Ask about this card").there(); shot("04-card")
-        tap("Story"); shot("05-story"); tap("Views"); shot("06-views"); tap("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
-        tap("Reflect"); ui.waitForIdle(); press("Grow a leaf"); text("Write a line first.").there()
-        ui.onNode(hasSetTextAction()).performScrollTo().performTextInput("I waited before replying."); press("Grow a leaf"); shot("08-reflect")
+        press("Read more"); icon("Ask about this card").there(); shot("04-card")
+        tap("Story"); shot("05-story"); tap("Meaning"); text("Other ways to see it").performScrollTo(); shot("06-views"); tap("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
+        press("Grow a leaf"); text("Write a line first.").there()
+        ui.onNode(hasSetTextAction()).performScrollTo().performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("I waited before replying.")) }; press("Grow a leaf"); shot("08-reflect")
         icon("Save this card").performClick(); icon("Remove from saved").there()
         back(); text("What is on your mind?").there()
         tap("Tree"); text("2 leaves").there(); text("I waited before replying.").there(); shot("09-tree")
@@ -67,6 +84,39 @@ class ScreensTest {
         ui.onNode(hasSetTextAction()).performTextInput("mustard"); text("The mustard seed").there().performClick(); text("begs for medicine").there(); back()
         icon("Clear search").performClick(); ui.onNode(hasSetTextAction()).performTextInput("zzzz"); text("No card matches").there()
         back(); text("What is on your mind?").there()
+    }
+
+    @Test fun welcomeANewReader() {
+        text("What brings you here?").there(); tap("Understand the Gita and Upanishads"); shot("25-welcome-1"); tap("Next"); ui.waitForIdle()
+        text("Every card has two sides").there(); shot("26-welcome-2"); ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); text("Your claim is on the action").there(); shot("27-welcome-turned")
+        tap("Next"); ui.waitForIdle(); press("Hinglish"); text("Aapka haq sirf karm par hai").there(); shot("28-welcome-3"); tap("Begin"); ui.waitForIdle()
+        text("Six places, five cards each").there(); text("Dharm aur karm.").there()
+        ui.activityRule.scenario.recreate(); ui.onAllNodesWithText("What brings you here?").assertCountEquals(0)
+    }
+
+    @Test fun hinglishReadingAndTextSize() {
+        icon("Settings").performClick(); tap("Hinglish"); shot("29-settings-hinglish"); back()
+        tap("Cards"); ui.onNode(hasSetTextAction()).performTextInput("chidiya"); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick()
+        text("Aapka haq sirf karm par hai").there(); tap("Story"); text("Chidiya ki aankh").there(); shot("30-hinglish-story")
+        icon("Reading view").performClick(); ui.waitForIdle(); icon("Larger text").performClick(); icon("Larger text").performClick(); text("120%").there(); shot("31-reading"); back()
+        icon("Reading view").there(); back(); tap("Explore"); text("Main kaun hoon?").there()
+        tap("Today"); shot("32-today-hinglish")
+    }
+
+    @Test fun lightingAPlace() {
+        ui.runOnUiThread { val m = ViewModelProvider(ui.activity)[AppModel::class.java]; ui.mainClock.autoAdvance = false; m.content.inPlace(1).forEach { m.markRead(it) } }
+        repeat(45) { ui.mainClock.advanceTimeByFrame() }
+        text("The river is lit").there(); shotNow("33-lit"); ui.mainClock.advanceTimeBy(6000); ui.mainClock.autoAdvance = true; ui.waitForIdle()
+        ui.onAllNodesWithText("The river is lit").assertCountEquals(0)
+    }
+
+    @Test fun growingCard() {
+        tap("Cards"); ui.waitForIdle(); ui.mainClock.autoAdvance = false
+        ui.onAllNodes(hasClickAction() and hasText("Better to act")).onFirst().performClick()
+        repeat(9) { ui.mainClock.advanceTimeByFrame() }; shotNow("34-growing-a"); repeat(6) { ui.mainClock.advanceTimeByFrame() }; shotNow("35-growing-b")
+        ui.mainClock.advanceTimeBy(1500); ui.mainClock.autoAdvance = true; icon("Reading view").there()
+        ui.mainClock.autoAdvance = false; ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; repeat(12) { ui.mainClock.advanceTimeByFrame() }; shotNow("36-shrinking"); ui.mainClock.autoAdvance = true
+        text("Search a word").there()
     }
 
     @Test fun picturesStoriesAndThemes() {

@@ -1,5 +1,8 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import java.util.concurrent.ConcurrentHashMap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Canvas
@@ -33,28 +36,37 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.math.max
 
-private val paths = HashMap<String, Path>()
-/** Each shape is read once. Only the main thread draws, so a plain map is enough. */
+private val paths = ConcurrentHashMap<String, Path>()
+/** Each shape is read once. */
 private fun shape(d: String) = paths.getOrPut(d) { PathParser().parsePathString(d).toPath() }
-private val colors = HashMap<String, Color>()
+private val colors = ConcurrentHashMap<String, Color>()
 fun hex(c: String): Color = colors.getOrPut(c) { Color(android.graphics.Color.parseColor(if (c.length == 4) "#" + c.drop(1).map { "$it$it" }.joinToString("") else c)) }
 
 /** The landscape of a card, darker towards the ground so that white text can be read on it. A wide area shows its middle, or with [low] only the ground. */
 fun Modifier.landscape(a: Art, low: Boolean = false) = clipToBounds().drawWithCache {
+    val draw = landscape(a, size, low)
+    onDrawBehind { draw() }
+}
+
+/** The same picture for any drawing surface: the screen, the widget or a shared image. */
+fun landscape(a: Art, size: Size, low: Boolean): DrawScope.() -> Unit {
     val s = max(size.width / 100, size.height / 140)
     val dx = (size.width - 100 * s) / 2; val dy = (size.height - 140 * s) * if (low) 1f else .5f
     val box = Size(100f, 140f); val sun = Offset(a.sunX, a.sunY); val glow = hex(a.sun); val deep = hex(a.deep)
     val sky = Brush.verticalGradient(0f to hex(a.sky[0]), .55f to hex(a.sky[1]), 1f to hex(a.sky[2]), startY = 0f, endY = 140f)
     val light = Brush.radialGradient(listOf(glow.copy(alpha = .75f), glow.copy(alpha = 0f)), sun, a.sunR * 3.2f)
-    val ground = Brush.verticalGradient(.36f to deep.copy(alpha = 0f), .82f to deep.copy(alpha = .86f), 1f to deep.copy(alpha = .95f))
+    val ground = if (low) Brush.verticalGradient(0f to deep.copy(alpha = .5f), .6f to deep.copy(alpha = .82f), 1f to deep.copy(alpha = .95f), startY = 0f, endY = size.height)
+        else Brush.verticalGradient(.34f to deep.copy(alpha = 0f), .62f to deep.copy(alpha = .74f), .82f to deep.copy(alpha = .92f), 1f to deep.copy(alpha = .97f), startY = 0f, endY = size.height)
     val layers = a.layers.map { Triple(shape(it.path), it.color, it.alpha) }
-    val pen = Stroke(1.4f, cap = StrokeCap.Round)
-    onDrawBehind {
+    return {
         withTransform({ translate(dx, dy); scale(s, s, Offset.Zero) }) {
             drawRect(sky, size = box)
-            drawCircle(light, a.sunR * 3.2f, sun)
-            drawCircle(glow, a.sunR, sun)
-            layers.forEach { (p, c, alpha) -> if (c == "line") drawPath(p, Color.White, alpha, pen) else drawPath(p, hex(c), alpha) }
+            translate(0f, -9f) { // lifted a little, so that the main shape stands clear of the title
+                drawCircle(light, a.sunR * 3.2f, sun)
+                drawCircle(glow, a.sunR, sun)
+                layers.forEach { (p, c, alpha) -> drawPath(p, hex(c), alpha) }
+            }
+            drawRect(deep, Offset(0f, 132f), Size(100f, 8f))
         }
         drawRect(ground)
     }
@@ -84,6 +96,8 @@ object Icons {
     const val STOP = "M7 7h10v10H7Z"
     val SEARCH = ring(11f, 11f, 7f) + "M16 16l5 5"
     const val CHAT = "M4 5h16v11H10l-5 4v-4H4Z"
+    const val SHARE = "M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"
+    const val READ = "M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1ZM12 7v13"
     const val NEXT = "M9 5l7 7-7 7"
 }
 

@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.spring
@@ -61,7 +62,7 @@ import kotlin.math.sin
 
 @Composable
 fun Explore(m: AppModel, go: (String) -> Unit) {
-    var asked by rememberSaveable { mutableStateOf(m.content.questions[0].q) }
+    var asked by rememberSaveable { mutableIntStateOf(0) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
         item { TopLine("Explore", m.droneOn, m::toggleDrone) { go("settings") } }
         item {
@@ -73,9 +74,9 @@ fun Explore(m: AppModel, go: (String) -> Unit) {
         item {
             Heading("Ask the sages", Modifier.padding(20.dp, 32.dp, 20.dp, 4.dp))
             Text("One question, five thinkers. Each answer is a short paraphrase with its source.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body)
-            Pills(m.content.questions.map { it.q }, asked, Modifier.padding(vertical = 10.dp)) { asked = it }
+            Pills(m.content.questions.map { it.q }, m.content.questions[asked].q, Modifier.padding(vertical = 10.dp)) { q -> asked = m.content.questions.indexOfFirst { it.q == q } }
         }
-        val question = m.content.questions.first { it.q == asked }
+        val question = m.content.questions[asked]
         itemsIndexed(question.answers) { i, (text, from) ->
             val s = m.content.sages[i]
             Row(Modifier.padding(20.dp, 6.dp).fillMaxWidth().clip(Round).background(tones.surface).padding(16.dp), Arrangement.spacedBy(14.dp)) {
@@ -137,14 +138,14 @@ fun TaleScreen(m: AppModel, i: Int, back: () -> Unit, open: (String) -> Unit) {
     val t = m.content.tales[i]; val state = rememberPagerState { t.scenes.size }; val scope = rememberCoroutineScope(); val last = state.currentPage == t.scenes.lastIndex
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.padding(20.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading(t.title, Modifier.weight(1f)) }
-        HorizontalPager(state, Modifier.weight(1f)) { n ->
+        HorizontalPager(state, Modifier.weight(1f)) { n -> Reading(m) {
             // The picture moves in slowly while its page is open.
             val zoom by animateFloatAsState(if (state.settledPage == n) 1.08f else 1f, tween(7000), label = "zoom")
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().aspectRatio(1.6f).clip(Round)) { Scene("t_${i}_$n", "Scene ${n + 1}", Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom }) }
                 Text(t.scenes[n], Modifier.widthIn(max = 720.dp).padding(top = 22.dp), tones.ink, style = Type.body.copy(fontSize = Type.heading.fontSize, lineHeight = Type.title.lineHeight * 1.05f))
             }
-        }
+        } }
         Row(Modifier.fillMaxWidth().padding(20.dp, 12.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
             t.scenes.indices.forEach { n -> val w by animateFloatAsState(if (n == state.currentPage) 26f else 8f, label = "dot"); Box(Modifier.width(w.dp).height(8.dp).clip(CircleShape).background(if (n == state.currentPage) tones.accent else tones.line)) }
             Spacer(Modifier.weight(1f))

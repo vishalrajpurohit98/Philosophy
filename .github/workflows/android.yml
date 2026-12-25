@@ -3,10 +3,10 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'android/**', 'scripts/**', '.github/workflows/android.yml']
+    paths: ['site/**', 'android/**', 'scripts/**', 'content/**', '.github/workflows/android.yml']
     tags: ['v*']
   pull_request:
-    paths: ['site/**', 'android/**', 'scripts/**', '.github/workflows/android.yml']
+    paths: ['site/**', 'android/**', 'scripts/**', 'content/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
         run: |
           ./gradlew lintRelease assembleRelease
           mkdir -p ../out
-          cp app/build/outputs/apk/release/app-release.apk "../out/ashvattha-2.0.$VERSION_CODE.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../out/ashvattha-2.1.$VERSION_CODE.apk"
       - uses: actions/upload-artifact@v7
         with:
           name: ashvattha-apk

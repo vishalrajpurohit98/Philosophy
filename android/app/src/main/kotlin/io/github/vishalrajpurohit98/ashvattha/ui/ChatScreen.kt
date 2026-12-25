@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -54,6 +55,7 @@ import io.github.vishalrajpurohit98.ashvattha.AppModel
 import io.github.vishalrajpurohit98.ashvattha.Card
 import io.github.vishalrajpurohit98.ashvattha.Progress
 
+private val HINTS_HI = listOf("Aasaan shabdon mein samjhaiye", "Main ise aaj kaise use karun?", "Kaun isse asehmat hai?", "Explain this in English")
 private val HINTS = listOf("Explain this simply", "How can I use this today?", "Who disagrees with this?", "इसे हिंदी में समझाइए")
 
 /** Shows bold text and bullet points the way the model meant them. */
@@ -84,11 +86,11 @@ fun ChatScreen(m: AppModel, p: Progress, c: Card, back: () -> Unit, go: (String)
             MainButton("Connect a model") { go("settings") }
         } else {
             // The list grows upwards, so the newest message is item 0 and stays in view while it is written.
-            LazyColumn(Modifier.weight(1f).widthIn(max = 720.dp).fillMaxWidth(), list, PaddingValues(16.dp, 12.dp), true, Arrangement.spacedBy(10.dp)) {
+            Reading(m, Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth(), list, PaddingValues(16.dp, 12.dp), true, Arrangement.spacedBy(10.dp)) {
                 if (live != null) item(key = "live") { if (live.isEmpty()) Waiting() else Bubble(live, false) }
                 itemsIndexed(chat.asReversed(), key = { i, _ -> chat.size - i }) { _, x -> Bubble(x.text, x.user) }
-                if (chat.isEmpty() && live == null) item { Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) { Heading("Ask about this card", Modifier.padding(bottom = 6.dp)); HINTS.forEach { h -> Pill(h, false) { send(h) } } } }
-            }
+                if (chat.isEmpty() && live == null) item { Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) { Heading("Ask about this card", Modifier.padding(bottom = 6.dp)); (if (m.content.hinglish) HINTS_HI else HINTS).forEach { h -> Pill(h, false) { send(h) } } } }
+            } }
             m.chatError?.takeIf { it.first == c.id }?.let { Text(it.second, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(20.dp, 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, tones.accent, style = Type.label) }
             Row(Modifier.widthIn(max = 720.dp).padding(16.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.Bottom) {
                 OutlinedTextField(text, { text = it.take(2000); m.chatError = null }, Modifier.weight(1f), textStyle = Type.body, placeholder = { Text("Type a question", color = tones.soft, style = Type.body) }, maxLines = 5,

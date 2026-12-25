@@ -167,8 +167,9 @@ Story: ${c.story.title} (${c.story.from}). ${c.story.text}
 How to answer: reply in the language and script of the reader's question. Use plain words and stay under 180 words unless asked for more. Say when something is one school's reading and not settled, and treat every tradition with respect. Never invent a verse, a quotation or a reference; if you are not sure, say so. If the reader seems to be in distress or in danger, respond with care first and encourage them to reach someone they trust or local emergency help."""
 
     /** Emits the whole answer so far, each time more of it arrives. */
-    fun answer(s: AiSettings, card: Card, chat: List<Msg>): Flow<String> = flow {
+    fun answer(s: AiSettings, card: Card, hinglish: Boolean, chat: List<Msg>): Flow<String> = flow {
         val gemini = s.provider == Provider.GEMINI
+        fun brief(c: Card) = Ai.brief(c) + if (hinglish) "\nThis reader reads Hinglish: Hindi written in English letters. Answer in simple, natural Hinglish unless the question is in another language." else ""
         val msgs = chat.takeLast(11).dropWhile { !it.user }
         // Gemma models take no separate instruction, so it goes in front of the first question.
         val noSystem = gemini && "gemma" in s.model

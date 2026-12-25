@@ -1,5 +1,11 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -50,61 +56,63 @@ import kotlin.random.Random
 fun Today(m: AppModel, p: Progress, go: (String) -> Unit, tab: (Int) -> Unit) {
     var mood by rememberSaveable { mutableStateOf<String?>(null) }
     var deal by rememberSaveable { mutableStateOf(Random.nextInt()) }
-    val hand = remember(mood, deal) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).take(6) }
+    val hand = remember(mood, deal, m.content) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).take(6) }
+    val c = m.daily
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopLine("Ashvattha", m.droneOn, m::toggleDrone) { go("settings") }
-        Heading("What is on your mind?", Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+        // One card for the day comes first. Everything else waits below it.
+        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 460.dp)) {
+            Row(Modifier.padding(18.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Text("Today’s card", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(22.dp)) {
+                Text(c.title, color = Color.White, style = Type.display)
+                Text(c.meaning, Modifier.padding(top = 4.dp, bottom = 16.dp), Color.White.copy(alpha = .94f), style = Type.body)
+                Text("Read today’s card", Modifier.clip(CircleShape).background(Color.White).padding(22.dp, 13.dp), hex(c.art.deep), style = Type.label)
+            }
+        }
+        Heading("What is on your mind?", Modifier.padding(20.dp, 34.dp, 20.dp, 8.dp))
         Pills(m.content.moods, mood) { mood = if (mood == it) null else it; deal = Random.nextInt() }
         key(mood, deal) { Hand(hand, m, p, go) }
-
-        val c = m.daily
-        Column(Modifier.padding(horizontal = 20.dp), Arrangement.spacedBy(16.dp)) {
-            Heading("Today’s card")
-            Box(Modifier.fillMaxWidth().press { go("card/${c.id}") }.clip(Round).landscape(c.art, low = true).heightIn(min = 230.dp), Alignment.BottomStart) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(c.now, color = Color.White, style = Type.title)
-                    Text("An old line about this moment, from ${c.ref}.", Modifier.padding(top = 8.dp), Color.White.copy(alpha = .9f), style = Type.small)
-                }
-            }
-            Column(Modifier.fillMaxWidth().press { tab(1) }.clip(Round).background(tones.surface).padding(20.dp), Arrangement.spacedBy(10.dp)) {
-                Heading(if (p.read.isEmpty()) "Start the journey" else "Continue the journey", style = Type.heading)
-                Text("${p.read.size} of 30 cards read", color = tones.soft, style = Type.label)
-                Bar(p.read.size / 30f)
-            }
-            Row(Modifier.fillMaxWidth().press { tab(4) }.clip(Round).background(tones.surface).padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-                Glyph(Icons.TREE, tones.accent, Modifier.width(34.dp).aspectRatio(1f))
-                Column { Heading("Your tree", style = Type.heading); Text(if (p.leaves == 0) "Write one reflection to grow the first leaf." else "${p.leaves} ${if (p.leaves == 1) "leaf" else "leaves"} so far", color = tones.soft, style = Type.label) }
-            }
-            Spacer(Modifier)
+        Row(Modifier.padding(horizontal = 20.dp).height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
+            Tile(Icons.JOURNEY, "Journey", "${p.read.size} of 30 cards read", Modifier.weight(1f)) { tab(1) }
+            Tile(Icons.TREE, "Your tree", if (p.leaves == 0) "No leaves yet" else "${p.leaves} ${if (p.leaves == 1) "leaf" else "leaves"}", Modifier.weight(1f)) { tab(4) }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
+
+@Composable
+private fun Tile(icon: String, title: String, text: String, modifier: Modifier, onClick: () -> Unit) =
+    Column(modifier.fillMaxHeight().press(onClick = onClick).clip(Round).background(tones.surface).padding(18.dp), Arrangement.spacedBy(4.dp)) {
+        Glyph(icon, tones.accent, Modifier.size(26.dp)); Heading(title, Modifier.padding(top = 6.dp), Type.heading); Text(text, color = tones.soft, style = Type.small)
+    }
 
 /** A hand of cards to swipe through. The middle card is the largest, and it turns over when tapped. */
 @Composable
 private fun Hand(hand: List<Card>, m: AppModel, p: Progress, go: (String) -> Unit) {
     val state = rememberPagerState { hand.size }
-    HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 28.dp), PaddingValues(horizontal = 20.dp), PageSize.Fixed(264.dp), beyondViewportPageCount = 1, key = { hand[it].id }) { i ->
+    HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 28.dp), PaddingValues(horizontal = 20.dp), PageSize.Fixed(232.dp), beyondViewportPageCount = 1, key = { hand[it].id }) { i ->
         FlipCard(hand[i], m, hand[i].id in p.read, i == state.settledPage, Modifier.graphicsLayer {
             val off = abs((state.currentPage - i) + state.currentPageOffsetFraction).coerceAtMost(1f)
             scaleX = 1 - .08f * off; scaleY = scaleX
-        }.width(264.dp).padding(end = 14.dp)) { go("card/${hand[i].id}") }
+        }.width(232.dp).padding(end = 14.dp)) { go("card/${hand[i].id}") }
     }
 }
 
 @Composable
-fun FlipCard(c: Card, m: AppModel, read: Boolean, current: Boolean, modifier: Modifier, open: () -> Unit) {
+fun FlipCard(c: Card, m: AppModel, read: Boolean, current: Boolean, modifier: Modifier, open: (() -> Unit)?) {
     var back by rememberSaveable { mutableStateOf(false) }
     val turn by animateFloatAsState(if (back) 180f else 0f, spring(dampingRatio = .72f, stiffness = Spring.StiffnessLow), label = "turn")
     val buzz = LocalHapticFeedback.current
     LaunchedEffect(current) { if (!current) back = false }
-    Box(modifier.press(if (back) "Turn back" else "Turn over") { back = !back; buzz.performHapticFeedback(HapticFeedbackType.LongPress); if (back) m.markRead(c) }
+    Box(modifier.press(if (back) "Turn back" else "Turn over") { back = !back; buzz.performHapticFeedback(HapticFeedbackType.LongPress); if (back && open != null) m.markRead(c) }
         .aspectRatio(5 / 7f).graphicsLayer { rotationY = turn; cameraDistance = 14 * density; shape = Round; clip = true }) {
         if (turn < 90f) Box(Modifier.fillMaxSize().landscape(c.art)) { CardFace(c, m.content, read, c.title, Type.title, 20.dp) }
         else Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.background(Brush.verticalGradient(listOf(hex(c.art.ink[2]), hex(c.art.deep)))).padding(20.dp)) {
             Text(c.shortRef, color = Color.White.copy(alpha = .85f), style = Type.label)
             Column(Modifier.weight(1f).padding(vertical = 10.dp).verticalScroll(rememberScrollState())) { Text(c.meaning, color = Color.White, style = Type.title.copy(fontSize = Type.heading.fontSize * 1.08f, lineHeight = Type.title.lineHeight)) }
-            MainButton("Read more", Modifier.widthIn(min = 120.dp), back = Color.White, ink = hex(c.art.deep), onClick = open)
+            if (open != null) MainButton("Read more", Modifier.widthIn(min = 120.dp), back = Color.White, ink = hex(c.art.deep), onClick = open)
         }
     }
 }

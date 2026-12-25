@@ -1,5 +1,26 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import io.github.vishalrajpurohit98.ashvattha.Card
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -60,12 +81,21 @@ fun App(m: AppModel) {
     // Each open screen is a short text such as "card/g247", so that it survives when Android closes the app.
     val open = rememberSaveable(saver = listSaver<SnapshotStateList<String>, String>({ it.toList() }, { mutableStateListOf<String>().apply { addAll(it) } })) { mutableStateListOf() }
     val kept = rememberSaveableStateHolder(); val bar = remember { SnackbarHostState() }
-    val go = { s: String -> if (open.lastOrNull() != s) { open.remove(s); open.add(s) } }
-    val back: () -> Unit = { open.removeLastOrNull()?.let { kept.removeState(it); m.hush() } }
+    val origins = remember { Origins() }; var pushed by remember { mutableStateOf(true) }; var showing by remember { mutableStateOf("") }
+    val go = { s: String ->
+        if (open.lastOrNull() != s) {
+            // A card that was tapped grows out of its small picture. One that was opened in another way fades in.
+            val from = origins.next?.takeIf { s.startsWith("card/") && s.split("/")[1] == it.first }?.second
+            if (from == null) origins.of.remove(s) else origins.of[s] = from
+            origins.next = null; pushed = true; open.remove(s); open.add(s)
+        }
+    }
+    val back: () -> Unit = { pushed = false; open.removeLastOrNull()?.let { kept.removeState(it); m.hush() } }
+    LaunchedEffect(m.request) { m.request?.let { m.request = null; if (m.welcomed) go(it) } }
     LaunchedEffect(Unit) { m.noticeFlow.collectLatest { n -> if (bar.showSnackbar(n.text, if (n.undo == null) null else "Undo", duration = if (n.undo == null) SnackbarDuration.Short else SnackbarDuration.Long) == SnackbarResult.ActionPerformed) n.undo?.invoke() } }
 
-    Box(Modifier.fillMaxSize().background(tones.bg)) {
-        Column(if (open.isEmpty()) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
+    CompositionLocalProvider(LocalOrigins provides origins) { Box(Modifier.fillMaxSize().background(tones.bg)) {
+        Column(if (open.isEmpty() && m.welcomed) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
             AnimatedContent(tab, Modifier.weight(1f).statusBarsPadding(), { fadeIn(tween(220)) togetherWith fadeOut(tween(90)) }, label = "tab") { t ->
                 kept.SaveableStateProvider("tab$t") {
                     when (t) { 0 -> Today(m, p, go) { tab = it }; 1 -> Journey(m, p, go); 2 -> Explore(m, go); 3 -> Library(m, p, go); else -> Tree(m, p, go) }
@@ -79,16 +109,21 @@ fun App(m: AppModel) {
             }
         }
         AnimatedContent(open.lastOrNull(), transitionSpec = {
-            if (targetState != null && initialState !in open.dropLast(1).plus(null) || targetState == null || (initialState != null && initialState !in open)) fadeIn(tween(200)) togetherWith (fadeOut(tween(220)) + slideOutVertically(tween(260)) { it / 12 } + scaleOut(tween(260), .96f))
-            else (fadeIn(tween(240)) + slideInVertically(tween(320)) { it / 10 } + scaleIn(tween(320), .96f)) togetherWith fadeOut(tween(200))
+            val slideIn = fadeIn(tween(240)) + slideInVertically(tween(320)) { it / 10 } + scaleIn(tween(320), .96f)
+            val slideOut = fadeOut(tween(220)) + slideOutVertically(tween(260)) { it / 12 } + scaleOut(tween(260), .96f)
+            val enter = if (!pushed || targetState == null || targetState in origins.of) EnterTransition.None else slideIn
+            val exit = if (pushed) ExitTransition.KeepUntilTransitionsFinished else if (initialState in origins.of) ExitTransition.KeepUntilTransitionsFinished else slideOut
+            // The deeper screen is always on top, both on the way in and on the way out.
+            ContentTransform(enter, exit, open.size.toFloat(), null)
         }, label = "open") { s ->
             // An open screen covers the one below, so touches must not fall through.
-            if (s != null) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+            if (s != null) Growing(origins.of[s]?.takeIf { pushed || s.split("/")[1] == showing }, m.content.card(s.split("/").getOrElse(1) { "" }), { pushed }, { s in open }) {
                 kept.SaveableStateProvider(s) {
                     val a = s.split("/")
                     when (a[0]) {
-                        "card" -> CardScreen(m, p, a[1], a.getOrNull(2)?.toIntOrNull() ?: 0, back, go)
+                        "card" -> CardScreen(m, p, a[1], a.getOrNull(2)?.toIntOrNull() ?: 0, back, go) { showing = it }
                         "chat" -> m.content.card(a[1])?.let { ChatScreen(m, p, it, back, go) }
+                        "read" -> m.content.card(a[1])?.let { ReadScreen(m, it, back) }
                         "tale" -> TaleScreen(m, a[1].toInt(), back) { back(); go("card/$it") }
                         else -> SettingsScreen(m, p, back)
                     }
@@ -98,7 +133,29 @@ fun App(m: AppModel) {
         SnackbarHost(bar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 80.dp)) { d ->
             Snackbar(d, Modifier.padding(horizontal = 8.dp), shape = RoundedCornerShape(20.dp), containerColor = tones.ink, contentColor = tones.bg, actionColor = if (tones.dark) hex("#C92F4F") else hex("#FF8E9E"))
         }
-    }
+        m.party?.let { key(it) { Celebration(m, it) { if (m.party === it) m.party = null } } }
+        AnimatedVisibility(!m.welcomed, enter = EnterTransition.None, exit = fadeOut(tween(350)) + scaleOut(tween(350), 1.06f)) { Welcome(m) { tab = it; m.finishWelcome() } }
+    } }
     BackHandler(tab != 0 && open.isEmpty()) { tab = 0 }
     BackHandler(open.isNotEmpty(), back)
+}
+
+/** Grows its content out of [from], the small card's place on the screen, and shrinks it back there when it closes. */
+@Composable
+private fun AnimatedVisibilityScope.Growing(from: Rect?, card: Card?, opening: () -> Boolean, stays: () -> Boolean, content: @Composable () -> Unit) {
+    val t by transition.animateFloat({ if (targetState == EnterExitState.Visible) tween(440, easing = FastOutSlowInEasing) else tween(340, easing = FastOutSlowInEasing) }, label = "grow") {
+        when (it) { EnterExitState.PreEnter -> if (opening()) 0f else 1f; EnterExitState.Visible -> 1f; EnterExitState.PostExit -> if (stays()) 1f else 0f }
+    }
+    Box(Modifier.fillMaxSize().graphicsLayer {
+        if (from != null && t < 1f) {
+            val s = lerp(from.width / size.width, 1f, t)
+            transformOrigin = TransformOrigin(0f, 0f); scaleX = s; scaleY = s; translationX = lerp(from.left, 0f, t); translationY = lerp(from.top, 0f, t)
+            val tall = lerp(from.height, size.height, t) / s; val round = lerp(24.dp.toPx(), 0f, t) / s
+            clip = true; shape = GenericShape { size, _ -> addRoundRect(RoundRect(0f, 0f, size.width, tall, CornerRadius(round))) }
+        }
+    }.pointerInput(Unit) { detectTapGestures { } }) {
+        content()
+        // The small card's own picture lies on top at first, so that the change is not seen.
+        if (from != null && card != null && t < .6f) Box(Modifier.fillMaxWidth().aspectRatio(from.width / from.height).graphicsLayer { alpha = (1 - t / .6f).coerceIn(0f, 1f) }.landscape(card.art))
+    }
 }

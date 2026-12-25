@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,6 +19,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) follow(intent)
+        DailyWidget.refresh(this)
         setContent {
             val dark = isDark(model.theme)
             LaunchedEffect(dark) {
@@ -28,8 +31,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The widget and the reminder ask for one card. */
+    private fun follow(i: Intent?) { i?.getStringExtra(OPEN)?.let { model.request = it } }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); follow(intent) }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) model.quiet()
     }
+
+    companion object { const val OPEN = "open" }
 }

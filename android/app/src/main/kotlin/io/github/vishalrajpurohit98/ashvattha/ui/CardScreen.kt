@@ -1,5 +1,40 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlin.math.roundToInt
+import java.io.IOException
+import io.github.vishalrajpurohit98.ashvattha.Pictures
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,34 +87,74 @@ import io.github.vishalrajpurohit98.ashvattha.AppModel
 import io.github.vishalrajpurohit98.ashvattha.Card
 import io.github.vishalrajpurohit98.ashvattha.Progress
 
-private val TABS = listOf("Meaning", "Story", "Views", "Practice", "Reflect")
+private val TABS = listOf("Meaning", "Story", "Practice")
+
+/** Makes the text inside larger or smaller, as the reader chose. */
+@Composable
+fun Reading(m: AppModel, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * m.textSize)) { Box(modifier) { content() } }
+}
 
 /** One card, full screen. Swipe sideways for the next one. */
 @Composable
-fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit, go: (String) -> Unit) {
+fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit, go: (String) -> Unit, shown: (String) -> Unit) {
     val all = m.content.cards
     val state = rememberPagerState(m.content.card(id)?.index ?: 0) { all.size }
     val card = all[state.currentPage]
-    LaunchedEffect(state.settledPage) { m.hush(); m.markRead(all[state.settledPage]) }
-    Box(Modifier.fillMaxSize().background(tones.bg)) {
-        HorizontalPager(state, Modifier.fillMaxSize(), key = { all[it].id }) { i -> CardPage(m, p, all[i], if (all[i].id == id) tab else 0, go) }
-        val glass = Color.Black.copy(alpha = .32f)
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(10.dp)) {
+    LaunchedEffect(state.settledPage) { m.hush(); m.markRead(all[state.settledPage]); shown(all[state.settledPage].id) }
+    // The Ask button leaves while the reader moves down the text, and returns on the way up.
+    var asking by remember { mutableStateOf(true) }
+    LaunchedEffect(state.currentPage) { asking = true }
+    val watch = remember { object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset { if (available.y < -6) asking = false else if (available.y > 6) asking = true; return Offset.Zero }
+    } }
+    var past by remember { mutableStateOf(false) }
+    BarIcons(dark = if (past) !tones.dark else hex(card.art.sky[0]).luminance() > .4f)
+    val context = LocalContext.current; val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize().background(tones.bg).nestedScroll(watch)) {
+        HorizontalPager(state, Modifier.fillMaxSize(), key = { all[it].id }) { i -> CardPage(m, p, all[i], if (all[i].id == id) tab else 0, go) { if (i == state.currentPage) past = it } }
+        val glass = Color.Black.copy(alpha = .38f)
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp)) {
             RoundButton(Icons.BACK, "Back", back = glass, ink = Color.White, onClick = back)
             Spacer(Modifier.weight(1f))
             RoundButton(Icons.LISTEN, "Listen to the verse", back = glass, ink = Color.White) { m.listen(card) }
+            RoundButton(Icons.READ, "Reading view", back = glass, ink = Color.White) { go("read/${card.id}") }
+            RoundButton(Icons.SHARE, "Share as a picture", back = glass, ink = Color.White) {
+                scope.launch { try { context.startActivity(withContext(Dispatchers.Default) { Pictures.share(context, card) }) } catch (e: IOException) { m.say("The picture could not be made. Check that the phone has free space.") } }
+            }
             RoundButton(Icons.HEART, if (card.id in p.fav) "Remove from saved" else "Save this card", on = card.id in p.fav, back = glass, ink = Color.White) { m.toggleSaved(card) }
         }
-        Row(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).semantics(true) { contentDescription = "Ask about this card" }.press { go("chat/${card.id}") }.clip(CircleShape).background(tones.ink).padding(22.dp, 15.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-            Glyph(Icons.CHAT, tones.bg, Modifier.size(20.dp)); Text("Ask", color = tones.bg, style = Type.label)
+        AnimatedVisibility(asking, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp), enter = fadeIn() + scaleIn(initialScale = .7f), exit = fadeOut() + scaleOut(targetScale = .7f)) {
+            Row(Modifier.semantics(true) { contentDescription = "Ask about this card" }.press { go("chat/${card.id}") }.clip(CircleShape).background(tones.ink).padding(22.dp, 15.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Glyph(Icons.CHAT, tones.bg, Modifier.size(20.dp)); Text("Ask", color = tones.bg, style = Type.label)
+            }
         }
     }
 }
 
+/** Dark or light clock and battery icons, to suit what is behind them. */
 @Composable
-private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String) -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(first) }
-    val scroll = rememberScrollState()
+fun BarIcons(dark: Boolean) {
+    val activity = LocalActivity.current ?: return; val usual = !tones.dark
+    DisposableEffect(dark) {
+        val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        bars.isAppearanceLightStatusBars = dark
+        onDispose { bars.isAppearanceLightStatusBars = usual }
+    }
+}
+
+@Composable
+private fun Panel(title: String, text: String) = Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(18.dp)) {
+    Text(title, color = tones.ink, style = Type.strong); Text(text, Modifier.padding(top = 2.dp), tones.ink, style = Type.body)
+}
+
+@Composable
+private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String) -> Unit, past: (Boolean) -> Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(first.coerceIn(TABS.indices)) }
+    val scroll = rememberScrollState(); val edge = with(LocalDensity.current) { 320.dp.toPx() }
+    val covered by remember { derivedStateOf { scroll.value > edge } }
+    LaunchedEffect(covered) { past(covered) }
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll)) {
         Box(Modifier.fillMaxWidth().height(380.dp).graphicsLayer { translationY = scroll.value * .4f; alpha = 1 - (scroll.value / (380.dp.toPx())).coerceIn(0f, 1f) * .5f }.landscape(c.art)) {
             Column(Modifier.align(Alignment.BottomStart).padding(24.dp, 24.dp, 24.dp, 56.dp)) {
@@ -87,32 +162,78 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
                 Text(c.ref, Modifier, Color.White.copy(alpha = .92f), style = Type.label)
             }
         }
-        Column(Modifier.offset(y = (-32).dp).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(tones.bg), horizontalAlignment = Alignment.CenterHorizontally) {
+        Reading(m) { Column(Modifier.offset(y = (-32).dp).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(tones.bg), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(24.dp, 26.dp, 24.dp, 14.dp)) {
                 Text(c.original, color = tones.ink, style = Type.verse.copy(localeList = LocaleList(c.lang)))
                 Text(c.translit, Modifier.padding(top = 6.dp), tones.soft, style = Type.body.copy(fontStyle = FontStyle.Italic))
             }
-            Pills(TABS, TABS[tab], Modifier.widthIn(max = 720.dp).fillMaxWidth()) { tab = TABS.indexOf(it) }
+            // Three equal tabs, so that every one is always in view.
+            Row(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 20.dp).clip(CircleShape).background(tones.surface).padding(4.dp).selectableGroup()) {
+                TABS.forEachIndexed { i, t ->
+                    val back by animateColorAsState(if (tab == i) tones.ink else tones.surface, label = "tab")
+                    Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).background(back).selectable(tab == i, role = Role.Tab) { tab = i }, Alignment.Center) { Text(t, color = if (tab == i) tones.bg else tones.ink, style = Type.label, maxLines = 1) }
+                }
+            }
             AnimatedContent(tab, Modifier.widthIn(max = 720.dp).fillMaxWidth(), { (fadeIn() + slideInVertically { it / 14 }) togetherWith fadeOut() }, label = "tab") { n ->
-                Column(Modifier.fillMaxWidth().heightIn(min = 260.dp).padding(24.dp, 18.dp, 24.dp, 100.dp), Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().heightIn(min = 260.dp).padding(24.dp, 20.dp, 24.dp, 100.dp), Arrangement.spacedBy(12.dp)) {
                     when (n) {
-                        0 -> { Heading(c.meaning); Text(c.why, color = tones.ink, style = Type.body) }
+                        0 -> {
+                            Heading(c.meaning); Text(c.why, color = tones.ink, style = Type.body)
+                            Heading("Other ways to see it", Modifier.padding(top = 14.dp), Type.heading)
+                            c.views.forEach { (who, what) -> Panel(who, what) }
+                        }
                         1 -> {
                             Scene("s_${c.id}", "Illustration for ${c.story.title}", Modifier.fillMaxWidth().aspectRatio(1.6f).clip(Round))
                             Heading(c.story.title); Text(c.story.text, color = tones.ink, style = Type.body); Text(c.story.from, color = tones.soft, style = Type.small)
                             if (c.story.tale >= 0) MainButton("See the full story in pictures") { go("tale/${c.story.tale}") }
                         }
-                        2 -> c.views.forEach { (who, what) -> Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(18.dp)) { Text(who, color = tones.ink, style = Type.strong); Text(what, Modifier.padding(top = 2.dp), tones.ink, style = Type.body) } }
-                        3 -> {
-                            Heading(c.now)
-                            Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(18.dp)) { Text("Try it today", color = tones.ink, style = Type.strong); Text(c.practice, Modifier.padding(top = 2.dp), tones.ink, style = Type.body) }
+                        else -> {
+                            Heading(c.now); Panel("Try it today", c.practice)
                             val done = p.doneToday(c.id); MainButton(if (done) "Done today" else "I did this", enabled = !done) { m.practised(c) }
+                            Spacer(Modifier.height(10.dp)); Reflect(m, p, c)
                         }
-                        else -> Reflect(m, p, c)
                     }
                 }
             }
+        } }
+    }
+}
+
+/** Only the words. The controls and the phone's own bars leave while the reader reads; a tap brings them back. */
+@Composable
+fun ReadScreen(m: AppModel, c: Card, back: () -> Unit) {
+    var controls by remember { mutableStateOf(true) }
+    val scroll = rememberScrollState(); val view = LocalView.current; val activity = LocalActivity.current
+    DisposableEffect(Unit) {
+        view.keepScreenOn = true
+        val bars = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
+        bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; bars?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { view.keepScreenOn = false; bars?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    LaunchedEffect(scroll.isScrollInProgress) { if (scroll.isScrollInProgress && scroll.value > 0) controls = false }
+    Box(Modifier.fillMaxSize().background(tones.bg).clickable(null, null, onClickLabel = if (controls) "Hide the controls" else "Show the controls") { controls = !controls }) {
+        Reading(m) { Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(28.dp, 104.dp, 28.dp, 72.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
+            Column(Modifier.widthIn(max = 620.dp).fillMaxWidth(), Arrangement.spacedBy(18.dp)) {
+                val body = Type.body.copy(fontSize = Type.body.fontSize * 1.1f, lineHeight = Type.body.lineHeight * 1.2f)
+                Heading(c.title, style = Type.display); Text(c.original, color = tones.ink, style = Type.verse.copy(localeList = LocaleList(c.lang)))
+                Text(c.translit, color = tones.soft, style = body.copy(fontStyle = FontStyle.Italic)); Heading(c.meaning, Modifier.padding(top = 8.dp)); Text(c.why, color = tones.ink, style = body)
+                c.views.forEach { (who, what) -> Column { Text(who, color = tones.ink, style = body.copy(fontWeight = FontWeight.Bold)); Text(what, color = tones.ink, style = body) } }
+                Heading(c.story.title, Modifier.padding(top = 18.dp)); Text(c.story.text, color = tones.ink, style = body); Text("${c.ref}. Story: ${c.story.from}.", color = tones.soft, style = Type.small)
+            }
+        } }
+        AnimatedVisibility(controls, Modifier.fillMaxWidth(), enter = fadeIn(), exit = fadeOut()) {
+            Row(Modifier.fillMaxWidth().background(tones.bg.copy(alpha = .96f)).padding(16.dp, 22.dp, 16.dp, 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                RoundButton(Icons.BACK, "Back", onClick = back); Spacer(Modifier.weight(1f)); TextSize(m)
+            }
         }
+    }
+}
+
+@Composable
+fun TextSize(m: AppModel, back: Color = tones.surface) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    listOf(Triple("A", "Smaller text", -.1f), Triple("A", "Larger text", .1f)).forEachIndexed { i, (t, label, by) ->
+        Box(Modifier.size(48.dp).clip(CircleShape).background(back).clickable(role = Role.Button) { m.pickTextSize(m.textSize + by) }.semantics { contentDescription = label }, Alignment.Center) { Text(t, Modifier.clearAndSetSemantics { }, tones.ink, style = if (i == 0) Type.label else Type.title) }
+        if (i == 0) Text("${(m.textSize * 100).roundToInt()}%", color = tones.ink, style = Type.label)
     }
 }
 
