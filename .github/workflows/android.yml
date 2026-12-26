@@ -70,52 +70,42 @@ jobs:
     name: Open the app on an emulator
     needs: build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { try: learn-new0, api: 35, still: true }
-          - { try: learn-new1, api: 35, still: true }
-          - { try: learn-new2, api: 35, still: true }
-          - { try: learn-new3, api: 35, still: true }
-          - { try: learn-new4, api: 35, still: true }
-          - { try: learn-new5, api: 35, still: true }
-          - { try: learn-old0, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-old1, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-old2, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-old3, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-old4, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-old5, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-a34-0, api: 34, still: true }
-          - { try: learn-a34-1, api: 34, still: true }
-          - { try: learn-a34-2, api: 34, still: true }
-          - { try: learn-a34-3, api: 34, still: true }
-    env: { TRY: '${{ matrix.try }}', TAB: '${{ matrix.tab }}', CARD: '${{ matrix.card }}', GH_TOKEN: '${{ github.token }}' }
-    permissions: { actions: read, contents: read }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: ashvattha-apk
           path: out
-      - if: matrix.old
-        run: rm -rf out && gh run download 51830508496 -R "$GITHUB_REPOSITORY" -n ashvattha-apk -D out && ls out
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        id: first
+        continue-on-error: true
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: ${{ matrix.still }}
+          disable-animations: true
+          script: bash scripts/smoke.sh
+      - name: Did the emulator stop, or did the app fail?
+        if: steps.first.outcome == 'failure'
+        run: test -f shots/gone
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        if: steps.first.outcome == 'failure'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
           script: bash scripts/smoke.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emulator-screenshots-${{ matrix.try }}
+          name: emulator-screenshots
           path: shots/
 
   release:

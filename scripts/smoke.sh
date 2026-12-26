@@ -3,12 +3,15 @@
 set -euo pipefail
 APP=io.github.vishalrajpurohit98.ashvattha
 mkdir -p shots
+rm -f shots/gone
+# The emulator program sometimes stops by itself. The workflow then tries once more. A fault in the app leaves the emulator running and fails at once.
+trap 'code=$?; if [ $code -ne 0 ] && ! timeout 20 adb get-state >/dev/null 2>&1; then touch shots/gone; echo "The emulator stopped"; fi; kill $(jobs -p) 2>/dev/null; exit $code' EXIT
 # A slow emulator may say that its own home screen is not responding. Trouble in this app is found in the log at the end.
 adb shell settings put global hide_error_dialogs 1
 sleep 20
 adb install -r out/*.apk
 adb logcat -c
-# Kept outside the emulator, so that it is still there if the emulator itself stops.
+# Kept outside the emulator, so that it is still there if the emulator stops.
 adb logcat > shots/log.txt &
 adb shell am start -W -n "$APP/.MainActivity" | tee shots/start.txt
 
@@ -31,18 +34,36 @@ shot() { sleep 2; adb exec-out screencap -p > "shots/$1.png"; }
 
 # The welcome, with the reminder turned on.
 sees 'What brings you here'; shot welcome1; tap 'Calm my mind'; tap Next
-[ "${TAB:-}" = Cards ] && { sees 'Every card has two sides'; tap Next; }
 sees 'Make it yours'; tap 'One quiet notification a day'; sees 'Allow'; tap Allow; sees 'It makes no sound'; shot welcome3; tap Begin
 sees 'Today’s card'; shot today
-tap "${TAB:-Learn}"; sees 'Search a word'; shot cards
+tap Learn; sees 'Search a word'; shot cards
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H * 2 / 5)) 600; sleep 2
-alive() { adb get-state 2>&1 | head -1 | sed "s/^/after $1: /"; }
-alive scroll; shot scrolled
-case "${TRY:-}" in
-  learn*) tap "${CARD:-Act, then let go}" ;;
-  today) tap Today; sleep 2; adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 300; sleep 1; tap 'Read today’s card' ;;
-  stories) adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 300; sleep 2; tap Stories; sleep 3; alive stories; shot stories; adb shell input keyevent BACK; sleep 2; tap Journey; sleep 3; alive journey; shot journey; tap 'Act, then let go' ;;
-esac
-for n in 1 2 3 4 5 6; do sleep 1; alive "tap $n"; done; shot opened; alive end
-sees 'In simple words'; alive dump
+tap 'Act, then let go'; sees 'Your claim is on the action alone'; shot card
+tap Story; sees 'The eye of the bird'; shot story
+tap More; sees 'Share as a picture'; tap 'Share as a picture'; sleep 4; shot share; adb shell input keyevent BACK; sleep 1
+sees 'The eye of the bird'; tap More; sees 'Reading view'; tap 'Reading view'; sleep 2; shot reading; adb shell input keyevent BACK
+sees 'The eye of the bird'
+adb shell input keyevent BACK; sees 'Act, then let go'
+for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
+for _ in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 200; done
+sees 'Big questions'; shot learn; tap Journey; sees 'of 5 read'; shot journey; adb shell input keyevent BACK; sees 'Big questions'
+tap Facts; sees 'Guess first, then tap'; shot fact; tap 'Guess first, then tap'; sees 'Why it matters'; shot factturned; adb shell input keyevent BACK; sees 'Big questions'
+tap You; sees 'No leaves yet'; shot tree
+adb shell input keyevent BACK; sees 'Today’s card'
+# Android may close an app in the background. What was read must still be there.
+adb shell input keyevent HOME; sleep 2; adb shell am force-stop "$APP"; adb shell am start -W -n "$APP/.MainActivity"
+sees 'Today’s card'; tap Learn; sees '1 of 40 cards read'
+# Android has the reminder in its list of alarms. Fire it now and open the card from the notification.
+adb shell dumpsys alarm | grep -q "$APP.REMIND" && echo 'The reminder is set'
+adb root >/dev/null; sleep 4; adb wait-for-device
+adb shell am broadcast -a "$APP.REMIND" -n "$APP/.DailyReceiver" >/dev/null; sleep 3
+adb shell dumpsys notification --noredact | grep -q "pkg=$APP" && echo 'The notification is shown'
+adb shell cmd statusbar expand-notifications; sleep 2; shot notification
+title=$(adb shell dumpsys notification --noredact | grep -A40 "pkg=$APP" | grep -oE 'android.title=String \([^)]*\)' | head -1 | sed -E 's/.*\((.*)\)/\1/'); echo "Today: $title"
+tap "$title"; sees 'In simple words'; shot fromnotification; adb shell input keyevent BACK
+# The home screen widget. Home screens differ, so this part only takes pictures.
+sees 'Search a word'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
+if tap 'Add the widget'; then sleep 3; shot addwidget; tap 'Add to home screen' || tap 'Add automatically' || true; sleep 3; adb shell input keyevent HOME; sleep 3; shot home; fi || true
+if adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $APP"; then adb logcat -d | grep -A25 'FATAL EXCEPTION'; exit 1; fi
+echo 'The app opens and works'
