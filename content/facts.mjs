@@ -1,7 +1,10 @@
 // General knowledge cards. t: topic number, y: symbol, r: related wisdom card, s: source,
 // e / h: [question, short answer, explanation, why it matters] in English and Hinglish.
-export const topics = [["Mind", "Mann", "mirror"], ["Body", "Shareer", "hands"], ["Space", "Antariksh", "infin"], ["Nature", "Prakriti", "lotus"], ["Everyday science", "Roz ka vigyan", "drop"]];
-export const facts = [
+import { readFileSync } from 'fs';
+
+export const topics = [["Mind", "Mann", "mirror"], ["Body", "Shareer", "hands"], ["Space", "Antariksh", "infin"], ["Nature", "Prakriti", "lotus"], ["Everyday science", "Roz ka vigyan", "drop"],
+  ["Animals", "Jaanwar", "birds"], ["Earth", "Dharti", "rise"], ["India", "Bharat", "dharma"], ["History", "Itihaas", "column"], ["Numbers", "Ganit", "circle"], ["Inventions", "Aavishkaar", "lamp"], ["Food", "Khana", "pot"], ["Words", "Shabd", "ear"]];
+const long = [
 {id:"f1",t:0,y:"steps",r:"lao64",s:"Cepeda and others, 2006, Psychological Bulletin",
 e:["You have three hours to learn something. One long evening, or one hour on three days?","Three days. Spread-out learning lasts longer.","This is called the spacing effect. A big review of hundreds of experiments found that people remember more when practice is spread out than when it is packed together. Each time you come back after a gap, your brain has to work a little to find the memory again, and that work makes it stronger.","Study a little today, a little in two days and a little next week. It feels slower, but it stays."],
 h:["Kuch seekhne ke liye teen ghante hain. Ek lambi shaam, ya teen din tak ek ek ghanta?","Teen din. Baant kar seekha hua zyada tikta hai.","Ise spacing effect kehte hain. Saikdon experiments ki ek badi review mein paaya gaya ki baant kar practice karne se log zyada yaad rakhte hain. Jab aap gap ke baad lautte hain, to dimaag ko yaad dhoondhne mein thodi mehnat lagti hai, aur wahi mehnat yaad ko mazboot karti hai.","Thoda aaj padhiye, thoda do din baad, thoda agle hafte. Dheere lagta hai, par tikta hai."]},
@@ -123,3 +126,13 @@ h:["Pyaaz kaatne par aansu kyun aate hain?","Kaatne se ek gas nikalti hai jo aan
 e:["Do two people standing side by side see the same rainbow?","Not exactly. Each sees his own.","A rainbow is light that is bent and sent back by raindrops at a certain angle, about 42 degrees for red. The drops that send red light to your eye are not the same as those that send it to your neighbour’s. That’s why you can never reach the end of the rainbow. It moves with you.","Something can be real and still depend on where you stand."],
 h:["Saath khade do log kya ek hi indradhanush dekhte hain?","Theek waisa nahi. Har ek apna dekhta hai.","Indradhanush woh roshni hai jise baarish ki boondein mod kar ek khaas kon par wapas bhejti hain, laal ke liye lagbhag 42 degree. Jo boondein aapki aankh tak laal roshni bhejti hain, woh padosi wali boondein nahi hain. Isliye indradhanush ke sire tak kabhi pahuncha nahi ja sakta. Woh aapke saath chalta hai.","Koi cheez sachchi ho sakti hai aur phir bhi is par depend kar sakti hai ki aap kahan khade hain."]},
 ];
+
+// The short facts have no explanation of their own, no named source and no related card.
+const short = []; let topic = -1;
+for (const line of readFileSync(new URL('./more-facts.txt', import.meta.url), 'utf8').split('\n')) {
+  if (!line || line.startsWith('# ')) continue;
+  if (line.startsWith('## ')) { topic = topics.findIndex(t => t[0] === line.slice(3)); if (topic < 0) throw Error('Unknown topic: ' + line); continue; }
+  const p = line.split('|'); if (p.length !== 5) throw Error('Not five parts: ' + line);
+  short.push({ id: 'f' + p[0], t: topic, y: topics[topic][2], r: '', s: '', e: [p[1], p[2], '', ''], h: [p[3], p[4], '', ''] });
+}
+export const facts = [...long, ...short];

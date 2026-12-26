@@ -53,7 +53,8 @@ for (const c of d.CARDS) {
   const x = deep[c.id], y = deepHi[c.id];
   if (!x || !y || ['s', 'd', 'x', 'w', 'l'].some(k => !x[k] || !y[k]) || !x.k?.length || y.k?.length !== x.k.length) gaps.push(`${c.id} (long text)`);
 }
-for (const f of facts) if (!topics[f.t] || !d.S[f.y] || !d.CARDS.some(c => c.id === f.r) || !f.s || [f.e, f.h].some(x => x?.length !== 4 || x.some(t => !t))) gaps.push(f.id);
+for (const f of facts) if (!topics[f.t] || !d.S[f.y] || (f.r && !d.CARDS.some(c => c.id === f.r)) || !f.s !== !f.e[2] || [f.e, f.h].some(x => x?.length !== 4 || !x[0] || !x[1])) gaps.push(f.id);
+if (new Set(facts.map(f => f.id)).size !== facts.length) gaps.push('two facts with one number');
 const odd = JSON.stringify([deepHi, facts.map(f => f.h), topics.map(t => t[1]), hi.cards, hi.places, hi.tales, hi.questions, hi.ideas]).match(/[^\x20-\x7e“”‘’]/g);
 if (odd) gaps.push('letters outside the Latin alphabet: ' + [...new Set(odd)].join(' '));
 if (gaps.length) { console.error('Hinglish text is incomplete: ' + gaps.join(', ')); process.exit(1); }
@@ -84,7 +85,7 @@ const json = JSON.stringify({
 }, null, 1) + '\n';
 
 // The website shows the long texts and the facts in English.
-const block = `<script id="deep">/* written by scripts/export.mjs from content/ */const DEEP=${JSON.stringify(deep)},TOPICS=${JSON.stringify(topics.map(t => t[0]))},FACTS=${JSON.stringify(facts.map(f => ({ id: f.id, t: f.t, y: f.y, r: f.r, s: f.s, q: f.e[0], a: f.e[1], e: f.e[2], w: f.e[3] })))};</script>`;
+const block = `<script id="deep">/* written by scripts/export.mjs from content/ */const DEEP=${JSON.stringify(deep)},TOPICS=${JSON.stringify(topics.map(t => t[0]))},FACTS=${JSON.stringify(facts.map(f => ({ id: f.id, t: f.t, y: f.y, q: f.e[0], a: f.e[1], ...(f.s && { r: f.r, s: f.s, e: f.e[2], w: f.e[3] }) })))};</script>`;
 const page = html.replace(/<script id="deep">[\s\S]*?<\/script>/, () => block);
 
 if (process.argv.includes('--check')) {

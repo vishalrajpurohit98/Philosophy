@@ -2,6 +2,7 @@ package io.github.vishalrajpurohit98.ashvattha
 
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.Role
@@ -111,18 +112,18 @@ class ScreensTest {
 
     @Test fun factsAndNewCards() {
         text("Fact of the day").performScrollTo(); shot("40-today-fact")
-        tap("Learn"); ui.waitForIdle(); tap("Facts"); ui.waitForIdle(); topic("Mind"); shot("41-facts"); ui.waitForIdle(); text("1 of 8").there(); shot("42-fact")
-        text("One long evening").performClick(); ui.waitForIdle(); text("Spread-out learning lasts longer").there(); shot("43-fact-turned")
-        icon("Save this fact").performClick(); icon("Remove from saved").there()
-        press("Related card: The first step"); text("In simple words").there(); shot("44-new-card"); back()
-        pill("Saved"); text("1 of 1").there(); back(); text("All cards").there()
-        tap("You"); ui.waitForIdle(); press("1 saved fact"); ui.waitForIdle(); text("1 of 1").there(); back(); tap("Learn"); ui.waitForIdle()
+        tap("Learn"); ui.waitForIdle(); tap("Facts"); ui.waitForIdle(); shot("41-facts"); text("One long evening").there(); text("Three days. Spread-out").there()
+        text("One long evening").performClick(); ui.waitForIdle(); text("Source: Cepeda").there(); shot("43-fact-open")
+        ui.onAllNodesWithContentDescription("Share as a picture").onFirst().there(); ui.onAllNodesWithContentDescription("Save this fact").onFirst().performClick(); icon("Remove from saved").there()
+        ui.onNode(hasSetTextAction()).performTextInput("three hearts"); ui.waitForIdle(); shot("42-fact-search"); icon("Clear search").performClick(); ui.waitForIdle()
+        text("One long evening").there(); press("Related card: The first step"); text("In simple words").there(); shot("44-new-card"); back()
+        pill("Saved"); text("One long evening").there(); ui.onAllNodesWithContentDescription("Share as a picture").assertCountEquals(1); back(); text("All cards").there()
+        tap("You"); ui.waitForIdle(); press("1 saved fact"); ui.waitForIdle(); text("One long evening").there(); back(); tap("Learn"); ui.waitForIdle()
         for ((group, card) in listOf("Ashtavakra" to "What binds you", "Lao Tzu" to "Let the mud settle")) {
             ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("All cards")); pill(group); shot("45-$group")
             ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(card)); ui.onAllNodes(hasClickAction() and hasText(card)).onFirst().performClick(); ui.waitForIdle(); shot("46-$group-card"); tap("Story"); shot("47-$group-story"); back()
         }
-        tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); back(); ui.waitForIdle(); press("Guess first, then tap") ; topic("Shareer"); ui.waitForIdle()
-        text("Kiske shareer mein").performClick(); ui.waitForIdle(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
+        tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); back(); ui.waitForIdle(); text("Fact of the day").performScrollTo().performClick(); ui.waitForIdle(); topic("Shareer"); text("Kiske shareer mein").there(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
     }
 
     @Test fun lightingAPlace() {

@@ -21,12 +21,14 @@ class LogicTest {
 
     @Test fun contentIsComplete() {
         assertEquals(40, known.size); assertEquals(8, content.places.size)
-        assertEquals(40, content.facts.size); content.facts.forEach { f -> assertTrue(f.card in known); assertTrue(f.symbol in content.symbols) }
+        assertEquals(550, content.facts.size); assertEquals(550, content.facts.map { it.id }.toSet().size); assertEquals(13, content.topics.size)
+        content.facts.forEach { f -> assertTrue(f.card in known || f.card.isEmpty()); assertTrue(f.symbol in content.symbols); assertTrue(f.answer.isNotEmpty()) }
+        content.topics.indices.forEach { t -> assertTrue(content.facts.count { it.topic == t } >= 25) }
         val hinglish = Content.load(RuntimeEnvironment.getApplication(), true)
         content.cards.zip(hinglish.cards).forEach { (a, b) -> assertEquals(a.id, b.id); assertTrue(a.depth.full != b.depth.full && a.depth.full.length > 700 && a.depth.words.size == b.depth.words.size) }
-        content.facts.zip(hinglish.facts).forEach { (a, b) -> assertEquals(a.id, b.id); assertTrue(a.why != b.why) }
+        content.facts.zip(hinglish.facts).forEach { (a, b) -> assertEquals(a.id, b.id); assertTrue(a.question != b.question) }
         assertEquals(40, (0L until 40).map { content.daily(java.time.LocalDate.ofEpochDay(20000 + it)).id }.toSet().size)
-        assertEquals(40, (0L until 40).map { content.factOfTheDay(java.time.LocalDate.ofEpochDay(20000 + it)).id }.toSet().size)
+        assertEquals(550, (0L until 550).map { content.factOfTheDay(java.time.LocalDate.ofEpochDay(20000 + it)).id }.toSet().size)
         assertEquals(listOf("laoz", "lao1", "lao11", "lao33", "lao64", "lao15"), content.cards.filter { it.isIn("Lao Tzu") }.map { it.id })
         content.places.indices.forEach { assertEquals(5, content.inPlace(it).size) }
         content.cards.forEach { c -> assertTrue(c.symbol in content.symbols); assertTrue(c.moods.all { it in content.moods }) }
