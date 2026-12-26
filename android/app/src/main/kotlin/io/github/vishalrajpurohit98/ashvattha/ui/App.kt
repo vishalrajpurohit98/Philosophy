@@ -10,7 +10,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.animation.core.animateFloat
@@ -81,12 +85,11 @@ fun App(m: AppModel) {
     // Each open screen is a short text such as "card/g247", so that it survives when Android closes the app.
     val open = rememberSaveable(saver = listSaver<SnapshotStateList<String>, String>({ it.toList() }, { mutableStateListOf<String>().apply { addAll(it) } })) { mutableStateListOf() }
     val kept = rememberSaveableStateHolder(); val bar = remember { SnackbarHostState() }
-    val ctx = androidx.compose.ui.platform.LocalContext.current; val plain = remember { android.provider.Settings.Global.getInt(ctx.contentResolver, "ash_plain", 0) == 1 }
     val origins = remember { Origins() }; var pushed by remember { mutableStateOf(true) }; var showing by remember { mutableStateOf("") }
     val go = { s: String ->
         if (open.lastOrNull() != s) {
             // A card that was tapped grows out of its small picture. One that was opened in another way fades in.
-            val from = if (plain) null else origins.next?.takeIf { s.startsWith("card/") && s.split("/")[1] == it.first }?.second
+            val from = origins.next?.takeIf { s.startsWith("card/") && s.split("/")[1] == it.first }?.second
             if (from == null) origins.of.remove(s) else origins.of[s] = from
             origins.next = null; pushed = true; open.remove(s); open.add(s)
         }
@@ -145,6 +148,11 @@ fun App(m: AppModel) {
     BackHandler(open.isNotEmpty(), back)
 }
 
+/** The part of a growing screen that shows. A plain rounded outline is cut by the phone itself. A free path here is costly to draw and stopped the test emulator. */
+private data class Window(val tall: Float, val round: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) = Outline.Rounded(RoundRect(0f, 0f, size.width, tall, CornerRadius(round)))
+}
+
 /** Grows its content out of [from], the small card's place on the screen, and shrinks it back there when it closes. */
 @Composable
 private fun AnimatedVisibilityScope.Growing(from: Rect?, card: Card?, opening: () -> Boolean, stays: () -> Boolean, content: @Composable () -> Unit) {
@@ -156,7 +164,7 @@ private fun AnimatedVisibilityScope.Growing(from: Rect?, card: Card?, opening: (
             val s = lerp(from.width / size.width, 1f, t)
             transformOrigin = TransformOrigin(0f, 0f); scaleX = s; scaleY = s; translationX = lerp(from.left, 0f, t); translationY = lerp(from.top, 0f, t)
             val tall = lerp(from.height, size.height, t) / s; val round = lerp(24.dp.toPx(), 0f, t) / s
-            clip = true; shape = GenericShape { size, _ -> addRoundRect(RoundRect(0f, 0f, size.width, tall, CornerRadius(round))) }
+            clip = true; shape = Window(tall, round)
         }
     }.pointerInput(Unit) { detectTapGestures { } }) {
         content()

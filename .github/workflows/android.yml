@@ -74,18 +74,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { try: new0 }
-          - { try: new1 }
-          - { try: new2 }
-          - { try: new3 }
-          - { try: plain0, plain: 1 }
-          - { try: plain1, plain: 1 }
-          - { try: plain2, plain: 1 }
-          - { try: plain3, plain: 1 }
-          - { try: old0, tab: Cards, old: true }
-          - { try: old1, tab: Cards, old: true }
-          - { try: old2, tab: Cards, old: true }
-          - { try: old3, tab: Cards, old: true }
+          - { try: fixed0 }
+          - { try: fixed1 }
+          - { try: fixed2 }
+          - { try: fixed3 }
+          - { try: fixed4 }
+          - { try: fixed5 }
+          - { try: fixed6 }
+          - { try: fixed7 }
     env: { TAB: '${{ matrix.tab }}', PLAIN: '${{ matrix.plain }}', GH_TOKEN: '${{ github.token }}' }
     permissions: { actions: read, contents: read }
     steps:
