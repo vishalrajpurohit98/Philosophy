@@ -29,24 +29,25 @@ shot() { sleep 2; adb exec-out screencap -p > "shots/$1.png"; }
 
 # The welcome, with the reminder turned on.
 sees 'What brings you here'; shot welcome1; tap 'Calm my mind'; tap Next
-sees 'Every card has two sides'; tap Next; sees 'Make it yours'; tap 'One quiet notification a day'; sees 'Allow'; tap Allow; sees 'It makes no sound'; shot welcome3; tap Begin
+sees 'Make it yours'; tap 'One quiet notification a day'; sees 'Allow'; tap Allow; sees 'It makes no sound'; shot welcome3; tap Begin
 sees 'Today’s card'; shot today
-tap Cards; sees 'Search a word'; shot cards
+tap Learn; sees 'Search a word'; shot cards
 tap 'Act, then let go'; sees 'Your claim is on the action alone'; shot card
 tap Story; sees 'The eye of the bird'; shot story
-tap 'Share as a picture'; sleep 4; shot share; adb shell input keyevent BACK; sleep 1
-sees 'The eye of the bird'; tap 'Reading view'; sleep 2; shot reading; adb shell input keyevent BACK
+tap More; sees 'Share as a picture'; tap 'Share as a picture'; sleep 4; shot share; adb shell input keyevent BACK; sleep 1
+sees 'The eye of the bird'; tap More; sees 'Reading view'; tap 'Reading view'; sleep 2; shot reading; adb shell input keyevent BACK
 sees 'The eye of the bird'
 adb shell input keyevent BACK; sees 'Search a word'
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
-tap Journey; sees 'of 5 read'; shot journey
-tap Explore; sees 'Picture stories'; tap Mind; sees 'Guess first, then tap'; shot fact; tap 'Guess first, then tap'; sees 'Why it matters'; shot factturned; adb shell input keyevent BACK; sees 'Picture stories'
-tap Tree; sees 'No leaves yet'; shot tree
+for _ in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 200; done
+sees 'Big questions'; shot learn; tap Journey; sees 'of 5 read'; shot journey; adb shell input keyevent BACK; sees 'Big questions'
+tap Facts; sees 'Guess first, then tap'; shot fact; tap 'Guess first, then tap'; sees 'Why it matters'; shot factturned; adb shell input keyevent BACK; sees 'Big questions'
+tap You; sees 'No leaves yet'; shot tree
 adb shell input keyevent BACK; sees 'Today’s card'
 # Android may close an app in the background. What was read must still be there.
 adb shell input keyevent HOME; sleep 2; adb shell am force-stop "$APP"; adb shell am start -W -n "$APP/.MainActivity"
-sees 'Today’s card'; tap Journey; sees '1 of 5 read'
+sees 'Today’s card'; tap Learn; sees '1 of 40 cards read'
 # Android has the reminder in its list of alarms. Fire it now and open the card from the notification.
 adb shell dumpsys alarm | grep -q "$APP.REMIND" && echo 'The reminder is set'
 adb root >/dev/null; sleep 4; adb wait-for-device
@@ -56,7 +57,7 @@ adb shell cmd statusbar expand-notifications; sleep 2; shot notification
 title=$(adb shell dumpsys notification --noredact | grep -A40 "pkg=$APP" | grep -oE 'android.title=String \([^)]*\)' | head -1 | sed -E 's/.*\((.*)\)/\1/'); echo "Today: $title"
 tap "$title"; sees 'In simple words'; shot fromnotification; adb shell input keyevent BACK
 # The home screen widget. Home screens differ, so this part only takes pictures.
-sees 'Eight places'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
+sees 'Search a word'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
 if tap 'Add the widget'; then sleep 3; shot addwidget; tap 'Add to home screen' || tap 'Add automatically' || true; sleep 3; adb shell input keyevent HOME; sleep 3; shot home; fi || true
 if adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $APP"; then adb logcat -d | grep -A25 'FATAL EXCEPTION'; exit 1; fi
 echo 'The app opens and works'

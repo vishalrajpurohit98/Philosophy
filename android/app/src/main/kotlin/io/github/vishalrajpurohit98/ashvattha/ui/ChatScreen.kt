@@ -83,7 +83,7 @@ fun ChatScreen(m: AppModel, p: Progress, c: Card, back: () -> Unit, go: (String)
         }
         if (!m.ai.ready) Column(Modifier.widthIn(max = 720.dp).padding(24.dp), Arrangement.spacedBy(14.dp)) {
             Heading("Ask about this card"); Text("Connect a free AI model first. You need a key from Groq, OpenRouter, Google Gemini or another provider.", color = tones.ink, style = Type.body)
-            MainButton("Connect a model") { go("settings") }
+            MainButton("Connect a model") { go("settings/ai") }
         } else {
             // The list grows upwards, so the newest message is item 0 and stays in view while it is written.
             Reading(m, Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth(), list, PaddingValues(16.dp, 12.dp), true, Arrangement.spacedBy(10.dp)) {

@@ -70,6 +70,7 @@ class ScreensTest {
     private fun press(t: String) { ui.onAllNodes(hasText(t) and hasClickAction()).onLast().performScrollTo().performSemanticsAction(SemanticsActions.OnClick); ui.waitForIdle() }
     /** Pills off the edge of the screen do not exist yet, so their row must move first. */
     private fun pill(t: String) { ui.onAllNodes(hasScrollToNodeAction() and hasAnyDescendant(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))).onLast().performScrollToNode(hasText(t)); tap(t); ui.waitForIdle() }
+    private fun topic(t: String) { ui.onAllNodes(hasText(t) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).onFirst().performClick(); ui.waitForIdle() }
     private fun SemanticsNodeInteraction.there() = apply { assertExists() }
     private fun back() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
     private fun icon(d: String) = ui.onNodeWithContentDescription(d)
@@ -79,50 +80,48 @@ class ScreensTest {
         tap("Anger"); shot("02-anger")
         ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); shot("03-turned")
         press("Read more"); icon("Ask about this card").there(); shot("04-card")
-        text("In simple words").there(); text("Go deeper").performScrollTo(); shot("04b-deeper"); text("Key words").performScrollTo(); shot("04c-words"); press("Next: the story"); shot("05-story"); press("Read the full story"); text("Show the short version").there(); shot("05b-full-story"); press("Meaning"); text("Other ways to see it").performScrollTo(); shot("06-views"); press("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
+        text("In simple words").there(); text("From daily life").there(); ui.onAllNodesWithText("Key words").assertCountEquals(0); press("Go deeper"); text("What is happening here").performScrollTo(); shot("04b-deeper"); text("Key words").performScrollTo(); shot("04c-words"); press("Next: the story"); shot("05-story"); press("Read the full story"); text("Show the short version").there(); shot("05b-full-story"); press("Meaning"); text("Other ways to see it").performScrollTo(); shot("06-views"); press("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
         press("Grow a leaf"); text("Write a line first.").there()
         ui.onNode(hasSetTextAction()).performScrollTo().performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("I waited before replying.")) }; press("Grow a leaf"); shot("08-reflect")
         icon("Save this card").performClick(); icon("Remove from saved").there()
         back(); text("What is on your mind?").there()
-        tap("Tree"); text("2 leaves").there(); text("I waited before replying.").there(); shot("09-tree")
-        tap("Journey"); text("of 5 read").there(); shot("10-journey")
-        tap("Explore"); shot("11-explore")
-        tap("Cards"); shot("12-cards"); tap("Saved"); shot("13-saved"); tap("Stories"); shot("14-stories")
-        ui.onNode(hasSetTextAction()).performTextInput("mustard"); text("The mustard seed").there().performClick(); text("begs for medicine").there(); back()
+        tap("You"); text("2 leaves").there(); text("Saved").performScrollTo(); shot("09-tree"); ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("I waited before replying.")); shot("09b-thoughts")
+        tap("Learn"); ui.waitForIdle(); shot("12-learn"); tap("Journey"); ui.waitForIdle(); text("of 5 read").there(); shot("10-journey"); back()
+        tap("Big questions"); ui.waitForIdle(); text("Five thinkers").there(); shot("11-questions"); back(); tap("Stories"); ui.waitForIdle(); shot("14-stories"); back()
+        ui.onNode(hasSetTextAction()).performTextInput("mustard"); ui.onAllNodesWithText("Big questions").assertCountEquals(0); ui.onAllNodes(hasClickAction() and hasText("Worn-out clothes")).onFirst().performClick(); tap("Story"); text("begs for medicine").there(); back()
         icon("Clear search").performClick(); ui.onNode(hasSetTextAction()).performTextInput("zzzz"); text("No card matches").there()
         back(); text("What is on your mind?").there()
     }
 
     @Test fun welcomeANewReader() {
         text("What brings you here?").there(); tap("Understand the Gita and Upanishads"); shot("25-welcome-1"); tap("Next"); ui.waitForIdle()
-        text("Every card has two sides").there(); shot("26-welcome-2"); ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); text("Your claim is on the action").there(); shot("27-welcome-turned")
-        tap("Next"); ui.waitForIdle(); press("Hinglish"); text("Aapka haq sirf karm par hai").there(); shot("28-welcome-3"); tap("Begin"); ui.waitForIdle()
+        press("Hinglish"); text("Aapka haq sirf karm par hai").there(); shot("28-welcome-3"); tap("Begin"); ui.waitForIdle()
         text("Eight places, five cards each").there(); text("Dharm aur karm.").there()
         ui.activityRule.scenario.recreate(); ui.onAllNodesWithText("What brings you here?").assertCountEquals(0)
     }
 
     @Test fun hinglishReadingAndTextSize() {
         icon("Settings").performClick(); tap("Hinglish"); shot("29-settings-hinglish"); back()
-        tap("Cards"); ui.onNode(hasSetTextAction()).performTextInput("chidiya"); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick()
+        tap("Learn"); ui.onNode(hasSetTextAction()).performTextInput("chidiya"); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick()
         text("Aapka haq sirf karm par hai").there(); tap("Story"); text("Chidiya ki aankh").there(); shot("30-hinglish-story")
-        icon("Reading view").performClick(); ui.waitForIdle(); icon("Larger text").performClick(); icon("Larger text").performClick(); text("120%").there(); shot("31-reading"); back()
-        icon("Reading view").there(); back(); tap("Explore"); text("Main kaun hoon?").there()
+        icon("More").performClick(); ui.waitForIdle(); shot("30b-more"); tap("Reading view"); ui.waitForIdle(); icon("Larger text").performClick(); icon("Larger text").performClick(); text("120%").there(); shot("31-reading"); back()
+        icon("More").there(); back(); back(); tap("Learn"); ui.waitForIdle(); icon("Clear search").performClick(); ui.waitForIdle(); tap("Big questions"); text("Main kaun hoon?").there(); back()
         tap("Today"); shot("32-today-hinglish")
     }
 
     @Test fun factsAndNewCards() {
         text("Fact of the day").performScrollTo(); shot("40-today-fact")
-        tap("Explore"); shot("41-explore"); tap("Mind"); ui.waitForIdle(); text("1 of 8").there(); shot("42-fact")
+        tap("Learn"); ui.waitForIdle(); tap("Facts"); ui.waitForIdle(); topic("Mind"); shot("41-facts"); ui.waitForIdle(); text("1 of 8").there(); shot("42-fact")
         text("One long evening").performClick(); ui.waitForIdle(); text("Spread-out learning lasts longer").there(); shot("43-fact-turned")
         icon("Save this fact").performClick(); icon("Remove from saved").there()
         press("Related card: The first step"); text("In simple words").there(); shot("44-new-card"); back()
-        pill("Saved"); text("1 of 1").there(); back(); text("Picture stories").there()
-        tap("Cards"); ui.waitForIdle()
+        pill("Saved"); text("1 of 1").there(); back(); text("All cards").there()
+        tap("You"); ui.waitForIdle(); press("1 saved fact"); ui.waitForIdle(); text("1 of 1").there(); back(); tap("Learn"); ui.waitForIdle()
         for ((group, card) in listOf("Ashtavakra" to "What binds you", "Lao Tzu" to "Let the mud settle")) {
-            pill(group); shot("45-$group")
-            ui.onAllNodes(hasClickAction() and hasText(card)).onFirst().performScrollTo().performClick(); ui.waitForIdle(); shot("46-$group-card"); tap("Story"); shot("47-$group-story"); back()
+            ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("All cards")); pill(group); shot("45-$group")
+            ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(card)); ui.onAllNodes(hasClickAction() and hasText(card)).onFirst().performClick(); ui.waitForIdle(); shot("46-$group-card"); tap("Story"); shot("47-$group-story"); back()
         }
-        tap("Explore"); ui.waitForIdle(); icon("Settings").performClick(); tap("Hinglish"); back(); ui.waitForIdle(); tap("Shareer"); ui.waitForIdle()
+        tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); back(); ui.waitForIdle(); press("Guess first, then tap") ; topic("Shareer"); ui.waitForIdle()
         text("Kiske shareer mein").performClick(); ui.waitForIdle(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
     }
 
@@ -134,22 +133,22 @@ class ScreensTest {
     }
 
     @Test fun growingCard() {
-        tap("Cards"); ui.waitForIdle(); ui.mainClock.autoAdvance = false
-        ui.onAllNodes(hasClickAction() and hasText("Better to act")).onFirst().performClick()
+        tap("Learn"); ui.waitForIdle(); ui.mainClock.autoAdvance = false
+        ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick()
         repeat(9) { ui.mainClock.advanceTimeByFrame() }; shotNow("34-growing-a"); repeat(6) { ui.mainClock.advanceTimeByFrame() }; shotNow("35-growing-b")
-        ui.mainClock.advanceTimeBy(1500); ui.mainClock.autoAdvance = true; icon("Reading view").there()
+        ui.mainClock.advanceTimeBy(1500); ui.mainClock.autoAdvance = true; icon("More").there()
         ui.mainClock.autoAdvance = false; ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; repeat(12) { ui.mainClock.advanceTimeByFrame() }; shotNow("36-shrinking"); ui.mainClock.autoAdvance = true
         text("Search a word").there()
     }
 
     @Test fun picturesStoriesAndThemes() {
-        tap("Explore"); text("The boy who questioned Death").performClick(); shot("15-tale")
+        tap("Learn"); ui.waitForIdle(); tap("Stories"); ui.waitForIdle(); text("The boy who questioned Death").performClick(); shot("15-tale")
         repeat(4) { tap("Next"); ui.waitForIdle() }; tap("Open its card"); text("Good or pleasant").there(); back()
-        text("Picture stories").there()
-        icon("Settings").performClick(); shot("16-settings"); tap("Dark"); shot("17-dark-settings")
+        text("The boy who questioned Death").there(); back()
+        icon("Settings").performClick(); shot("16-settings"); tap("Dark"); shot("17-dark-settings"); press("Backup")
         ui.onAllNodes(hasText("Copy as text") and hasClickAction()).onFirst().performScrollTo().performClick(); ui.waitForIdle()
-        back(); shot("18-dark-explore"); tap("Today"); shot("19-dark-today"); tap("Tree"); shot("20-dark-tree")
-        ui.activityRule.scenario.recreate(); text("Your tree").there()
+        back(); shot("18-dark-learn"); tap("Today"); shot("19-dark-today"); tap("You"); shot("20-dark-tree")
+        ui.activityRule.scenario.recreate(); text("Like the tree in Gita 15.1").there()
     }
 
     /** A small server on this computer stands in for the AI provider. */
@@ -175,11 +174,12 @@ class ScreensTest {
         }
         try {
             icon("Settings").performClick()
+            press("AI chat")
             ui.onAllNodes(hasText("Other") and hasClickAction()).onFirst().performScrollTo().performClick()
             ui.onNode(hasSetTextAction() and hasText("Address")).performScrollTo().performTextInput("http://127.0.0.1:${server.localPort}/v1")
             ui.onNode(hasText("Fetch latest models") and hasClickAction()).performScrollTo().performClick()
             ui.waitUntil(8000) { ui.onAllNodesWithText("Found 1 models", substring = true).fetchSemanticsNodes().isNotEmpty() }; shot("21-models")
-            back(); tap("Cards"); ui.waitForIdle(); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick(); icon("Ask about this card").performClick(); shot("22-chat-empty")
+            back(); tap("Learn"); ui.waitForIdle(); ui.onAllNodes(hasClickAction() and hasText("Act, then let go")).onFirst().performClick(); icon("Ask about this card").performClick(); shot("22-chat-empty")
             tap("Explain this simply")
             ui.waitUntil(8000) { ui.onAllNodesWithText("Let the result be", substring = true).fetchSemanticsNodes().isNotEmpty() }
             check("Act, then let go" in asked && "Explain this simply" in asked); shot("23-chat")

@@ -1,5 +1,7 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.FlowRow
 import kotlinx.coroutines.withContext
@@ -122,12 +124,19 @@ fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit,
         Row(Modifier.fillMaxWidth().background(bar).statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp)) {
             RoundButton(Icons.BACK, "Back", back = glass, ink = line, onClick = back)
             Spacer(Modifier.weight(1f))
-            RoundButton(Icons.LISTEN, "Listen to the verse", back = glass, ink = line) { m.listen(card) }
-            RoundButton(Icons.READ, "Reading view", back = glass, ink = line) { go("read/${card.id}") }
-            RoundButton(Icons.SHARE, "Share as a picture", back = glass, ink = line) {
-                scope.launch { try { context.startActivity(withContext(Dispatchers.Default) { Pictures.share(context, card) }) } catch (e: IOException) { m.say("The picture could not be made. Check that the phone has free space.") } }
-            }
             RoundButton(Icons.HEART, if (card.id in p.fav) "Remove from saved" else "Save this card", on = card.id in p.fav, back = glass, ink = line) { m.toggleSaved(card) }
+            Box {
+                var more by remember { mutableStateOf(false) }
+                RoundButton(Icons.MORE, "More", back = glass, ink = line) { more = true }
+                DropdownMenu(more, { more = false }, shape = RoundedCornerShape(20.dp), containerColor = tones.surface) {
+                    Entry(Icons.LISTEN, "Listen to the verse") { more = false; m.listen(card) }
+                    Entry(Icons.READ, "Reading view") { more = false; go("read/${card.id}") }
+                    Entry(Icons.SHARE, "Share as a picture") {
+                        more = false
+                        scope.launch { try { context.startActivity(withContext(Dispatchers.Default) { Pictures.share(context, card) }) } catch (e: IOException) { m.say("The picture could not be made. Check that the phone has free space.") } }
+                    }
+                }
+            }
         }
         AnimatedVisibility(asking, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp), enter = fadeIn() + scaleIn(initialScale = .7f), exit = fadeOut() + scaleOut(targetScale = .7f)) {
             Row(Modifier.semantics(true) { contentDescription = "Ask about this card" }.press { go("chat/${card.id}") }.clip(CircleShape).background(tones.ink).padding(22.dp, 15.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -136,6 +145,9 @@ fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit,
         }
     }
 }
+
+@Composable
+private fun Entry(icon: String, text: String, onClick: () -> Unit) = DropdownMenuItem({ Text(text, color = tones.ink, style = Type.body) }, onClick, leadingIcon = { Glyph(icon, tones.ink, Modifier.size(22.dp)) })
 
 /** Dark or light clock and battery icons, to suit what is behind them. */
 @Composable
@@ -159,6 +171,7 @@ private fun Panel(title: String, text: String) = Column(Modifier.fillMaxWidth().
 
 @Composable
 private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String) -> Unit, past: (Boolean) -> Unit) {
+    var deep by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(first.coerceIn(TABS.indices)) }
     val scope = rememberCoroutineScope(); val scroll = rememberScrollState(); val edge = with(LocalDensity.current) { 320.dp.toPx() }
     val covered by remember { derivedStateOf { scroll.value > edge } }
@@ -191,17 +204,22 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
                                 Text("In simple words", color = Color.White.copy(alpha = .85f), style = Type.label)
                                 Text(c.depth.simple, Modifier.padding(top = 4.dp), Color.White, style = Type.body.copy(fontSize = Type.body.fontSize * 1.1f, lineHeight = Type.body.lineHeight * 1.1f))
                             }
-                            Heading("What is happening here", Modifier.padding(top = 14.dp), Type.heading); Text(c.why, color = tones.ink, style = Type.body)
-                            Heading("Go deeper", Modifier.padding(top = 14.dp), Type.heading); Paragraphs(c.depth.deeper)
-                            Spacer(Modifier.height(2.dp)); Panel("From daily life", c.depth.example); Panel("Easy to misunderstand", c.depth.careful)
+                            Panel("From daily life", c.depth.example)
+                            // The short meaning comes first. The rest opens for those who want it.
+                            QuietButton(if (deep) "Show less" else "Go deeper", Modifier.padding(top = 4.dp).fillMaxWidth()) { deep = !deep }
+                            AnimatedVisibility(deep) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Heading("What is happening here", Modifier.padding(top = 10.dp), Type.heading); Text(c.why, color = tones.ink, style = Type.body)
+                            Paragraphs(c.depth.deeper)
+                            Panel("Easy to misunderstand", c.depth.careful)
                             Heading("Key words", Modifier.padding(top = 14.dp), Type.heading)
                             FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) { c.depth.words.forEach { (word, sense) ->
                                 Column(Modifier.clip(RoundedCornerShape(16.dp)).background(tones.surface).padding(14.dp, 9.dp)) { Text(word, color = tones.ink, style = Type.strong); Text(sense, color = tones.soft, style = Type.small) }
                             } }
                             Heading("Other ways to see it", Modifier.padding(top = 14.dp), Type.heading)
                             c.views.forEach { (who, what) -> Panel(who, what) }
-                            // The tabs are far up by now.
-                            MainButton("Next: the story", Modifier.padding(top = 10.dp)) { tab = 1; scope.launch { scroll.animateScrollTo(edge.toInt()) } }
+                            } }
+                            // The tabs may be far up by now.
+                            MainButton("Next: the story", Modifier.fillMaxWidth()) { tab = 1; scope.launch { scroll.animateScrollTo(edge.toInt()) } }
                         }
                         1 -> {
                             Scene("s_${c.id}", "Illustration for ${c.story.title}", Modifier.fillMaxWidth().aspectRatio(1.6f).clip(Round))
@@ -275,5 +293,5 @@ private fun Reflect(m: AppModel, p: Progress, c: Card) {
     OutlinedTextField(text, { text = it.take(2000); error = false; m.draft(c, text) }, Modifier.fillMaxWidth().heightIn(min = 140.dp), textStyle = Type.body, shape = RoundedCornerShape(20.dp), isError = error,
         placeholder = { Text("Write a line or two", color = tones.soft, style = Type.body) }, supportingText = if (error) ({ Text("Write a line first.") }) else null, colors = fieldColors())
     MainButton("Grow a leaf") { if (text.isBlank()) error = true else { m.reflect(c, text); text = ""; focus.clearFocus() } }
-    Text("Saved only on this phone. Your reflections are on the Tree screen.", color = tones.soft, style = Type.small)
+    Text("Saved only on this phone. Your reflections are on the You screen.", color = tones.soft, style = Type.small)
 }

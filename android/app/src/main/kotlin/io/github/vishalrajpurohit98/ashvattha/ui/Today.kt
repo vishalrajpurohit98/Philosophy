@@ -53,15 +53,15 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 @Composable
-fun Today(m: AppModel, p: Progress, go: (String) -> Unit, tab: (Int) -> Unit) {
+fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
     var mood by rememberSaveable { mutableStateOf<String?>(null) }
     var deal by rememberSaveable { mutableStateOf(Random.nextInt()) }
     val hand = remember(mood, deal, m.content) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).take(6) }
     val c = m.daily
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopLine("Ashvattha", m.droneOn, m::toggleDrone) { go("settings") }
+        TopLine("Ashvattha") { go("settings") }
         // One card for the day comes first. Everything else waits below it.
-        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 460.dp)) {
+        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 420.dp)) {
             Row(Modifier.padding(18.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                 Text("Today’s card", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
             }
@@ -74,21 +74,11 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit, tab: (Int) -> Unit) {
         Heading("What is on your mind?", Modifier.padding(20.dp, 34.dp, 20.dp, 8.dp))
         Pills(m.content.moods, mood) { mood = if (mood == it) null else it; deal = Random.nextInt() }
         key(mood, deal) { Hand(hand, m, p, go) }
-        Row(Modifier.padding(horizontal = 20.dp).height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-            Tile(Icons.JOURNEY, "Journey", "${p.read.size} of ${m.content.cards.size} cards read", Modifier.weight(1f)) { tab(1) }
-            Tile(Icons.TREE, "Your tree", if (p.leaves == 0) "No leaves yet" else "${p.leaves} ${if (p.leaves == 1) "leaf" else "leaves"}", Modifier.weight(1f)) { tab(4) }
-        }
         val fact = m.content.factOfTheDay()
-        FactTile(m, fact, Modifier.padding(20.dp, 12.dp, 20.dp, 0.dp).fillMaxWidth()) { go("facts/${fact.id}") }
+        FactTile(m, fact, Modifier.padding(20.dp, 0.dp).fillMaxWidth()) { go("facts/${fact.id}") }
         Spacer(Modifier.height(24.dp))
     }
 }
-
-@Composable
-private fun Tile(icon: String, title: String, text: String, modifier: Modifier, onClick: () -> Unit) =
-    Column(modifier.fillMaxHeight().press(onClick = onClick).clip(Round).background(tones.surface).padding(18.dp), Arrangement.spacedBy(4.dp)) {
-        Glyph(icon, tones.accent, Modifier.size(26.dp)); Heading(title, Modifier.padding(top = 6.dp), Type.heading); Text(text, color = tones.soft, style = Type.small)
-    }
 
 /** A hand of cards to swipe through. The middle card is the largest, and it turns over when tapped. */
 @Composable

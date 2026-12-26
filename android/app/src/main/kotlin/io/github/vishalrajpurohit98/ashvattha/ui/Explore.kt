@@ -1,5 +1,10 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import io.github.vishalrajpurohit98.ashvattha.Progress
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
@@ -61,25 +66,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @Composable
-fun Explore(m: AppModel, go: (String) -> Unit) {
+fun Questions(m: AppModel, back: () -> Unit, go: (String) -> Unit) {
     var asked by rememberSaveable { mutableIntStateOf(0) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
-        item { TopLine("Explore", m.droneOn, m::toggleDrone) { go("settings") } }
+    LazyColumn(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(bottom = 60.dp)) {
+        item { BackLine("Big questions", back) }
         item {
-            Heading("Facts", Modifier.padding(20.dp, 8.dp, 20.dp, 12.dp))
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                itemsIndexed(m.content.topics) { i, t -> TopicTile(m, i, t) { go("facts/$i") } }
-            }
-        }
-        item {
-            Heading("Picture stories", Modifier.padding(20.dp, 32.dp, 20.dp, 12.dp))
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                itemsIndexed(m.content.tales) { i, _ -> TaleCard(m, i, Modifier.width(288.dp)) { go("tale/$i") } }
-            }
-        }
-        item {
-            Heading("Ask the sages", Modifier.padding(20.dp, 32.dp, 20.dp, 4.dp))
-            Text("One question, five thinkers. Each answer is a short paraphrase with its source.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body)
+            Text("Five thinkers answer one question.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body)
             Pills(m.content.questions.map { it.q }, m.content.questions[asked].q, Modifier.padding(vertical = 10.dp)) { q -> asked = m.content.questions.indexOfFirst { it.q == q } }
         }
         val question = m.content.questions[asked]
@@ -98,6 +90,16 @@ fun Explore(m: AppModel, go: (String) -> Unit) {
         item { Heading("Web of ideas", Modifier.padding(20.dp, 32.dp, 20.dp, 4.dp)); Text("Tap an idea to bring it to the centre.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body); Web(m.content, go) }
     }
 }
+
+/** The stories told in pictures, then the story of every card. */
+@Composable
+fun Stories(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) =
+    LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 60.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) { Bleed { BackLine("Stories", back) } }
+        items(m.content.tales.size, span = { GridItemSpan(maxLineSpan) }) { i -> TaleCard(m, i, Modifier.fillMaxWidth()) { go("tale/$i") } }
+        item(span = { GridItemSpan(maxLineSpan) }) { Heading("One for every card", Modifier.padding(top = 14.dp)) }
+        items(m.content.cards, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier, c.story.title) { go("card/${c.id}/1") } }
+    }
 
 @Composable
 fun TaleCard(m: AppModel, i: Int, modifier: Modifier, onClick: () -> Unit) {

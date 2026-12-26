@@ -1,5 +1,7 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -75,8 +77,8 @@ internal object Bark {
 fun Tree(m: AppModel, p: Progress, go: (String) -> Unit) {
     val all = remember(p.notes, p.done) { (p.notes.map { it.at to it } + p.done.map { it.at to it }).sortedByDescending { it.first } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        item { TopLine("Your tree", m.droneOn, m::toggleDrone) { go("settings") } }
-        item { Text("In Gita 15.1 the Ashvattha grows with its roots above and branches below. Yours gains a leaf for each reflection and each practice.", Modifier.padding(20.dp, 0.dp, 20.dp, 14.dp), tones.soft, style = Type.body) }
+        item { TopLine("You") { go("settings") } }
+        item { Text("Like the tree in Gita 15.1, yours has its roots above. A leaf grows each time you practise or write a thought.", Modifier.padding(20.dp, 0.dp, 20.dp, 14.dp), tones.soft, style = Type.body) }
         item { Picture(m, all.asReversed().map { (_, e) -> m.content.card(if (e is Note) e.card else (e as io.github.vishalrajpurohit98.ashvattha.Done).card)!!.place }) }
         item {
             Column(Modifier.fillMaxWidth().padding(20.dp, 20.dp, 20.dp, 6.dp), Arrangement.spacedBy(10.dp)) {
@@ -84,6 +86,17 @@ fun Tree(m: AppModel, p: Progress, go: (String) -> Unit) {
                 if (all.isEmpty()) { Text("Open a card, choose Practice and write a line or two. Your first leaf will grow here.", color = tones.ink, style = Type.body); MainButton("Open today’s card") { go("card/${m.daily.id}/2") } }
             }
         }
+        val saved = m.content.cards.filter { it.id in p.fav }
+        if (saved.isNotEmpty() || p.facts.isNotEmpty()) item {
+            Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 18.dp), Arrangement.spacedBy(12.dp)) {
+                Heading("Saved", Modifier.padding(horizontal = 20.dp))
+                if (saved.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(saved, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier.width(136.dp), style = Type.strong) { go("card/${c.id}") } }
+                }
+                if (p.facts.isNotEmpty()) QuietButton("${p.facts.size} saved ${if (p.facts.size == 1) "fact" else "facts"}", Modifier.padding(horizontal = 20.dp)) { go("facts/${m.content.topics.size}") }
+            }
+        }
+        if (all.isNotEmpty()) item { Heading("Your thoughts and practices", Modifier.fillMaxWidth().padding(20.dp, 6.dp)) }
         items(all, key = { (t, e) -> "$t${e::class.simpleName}${e.hashCode()}" }) { (t, e) ->
             val note = e as? Note; val c = m.content.card(note?.card ?: (e as io.github.vishalrajpurohit98.ashvattha.Done).card)!!
             Column(Modifier.animateItem().padding(20.dp, 6.dp).fillMaxWidth().clip(Round).background(tones.surface).clickable { go("card/${c.id}") }.padding(18.dp, 14.dp)) {

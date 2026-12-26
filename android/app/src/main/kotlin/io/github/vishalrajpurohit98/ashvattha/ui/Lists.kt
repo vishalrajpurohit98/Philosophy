@@ -1,5 +1,9 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,8 +47,8 @@ import io.github.vishalrajpurohit98.ashvattha.Progress
 import java.text.Normalizer
 
 @Composable
-fun Journey(m: AppModel, p: Progress, go: (String) -> Unit) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
-    item { TopLine("Journey", m.droneOn, m::toggleDrone) { go("settings") } }
+fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) = LazyColumn(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(bottom = 60.dp)) {
+    item { BackLine("Journey", back) }
     item { Text("Eight places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
     itemsIndexed(m.content.places, key = { _, x -> x.name }) { i, place ->
         val cards = remember(i, m.content) { m.content.inPlace(i) }
@@ -73,23 +77,33 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     var find by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
     val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.depth.simple, c.depth.words.toString(), c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
-    val stories = filter == "Stories"
     val word = plain(find.trim())
-    val found = remember(word, filter, p.fav, m.content) { index.filter { (c, t) -> (filter == "All" || stories || (if (filter == "Saved") c.id in p.fav else c.isIn(filter))) && word in t }.map { it.first } }
-    val tales = remember(word, filter, m.content) { m.content.tales.withIndex().filter { (_, t) -> stories && word in plain(t.toString()) } }
+    val found = remember(word, filter, m.content) { index.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
     val focus = LocalFocusManager.current
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
-        item(span = whole) { Bleed { TopLine("Cards", m.droneOn, m::toggleDrone) { go("settings") } } }
+        item(span = whole) { Bleed { TopLine("Learn") { go("settings") } } }
         item(span = whole) {
             OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth(), textStyle = Type.body, placeholder = { Text("Search a word, verse or idea", color = tones.soft, style = Type.body) },
                 leadingIcon = { Glyph(Icons.SEARCH, tones.soft, Modifier.size(22.dp)) }, trailingIcon = if (find.isEmpty()) null else ({ RoundButton(Icons.CLOSE, "Clear search", back = Color.Transparent) { find = "" } }),
                 singleLine = true, shape = CircleShape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }, colors = fieldColors())
         }
-        item(span = whole) { Bleed { Pills(listOf("All", "Saved", "Stories", "Gita", "Upanishads", "Ashtavakra", "Lao Tzu", "World"), filter) { filter = it } } }
-        items(tales, key = { "t${it.index}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "tale" }) { (i, t) -> TaleCard(m, i, Modifier.fillMaxWidth()) { go("tale/$i") } }
-        items(found, key = { it.id }, contentType = { "card" }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier, if (stories) c.story.title else c.title) { go(if (stories) "card/${c.id}/1" else "card/${c.id}") } }
-        if (found.isEmpty() && tales.isEmpty()) item(span = whole) { Text(if (filter == "Saved" && word.isEmpty()) "Nothing saved yet. Tap the heart on any card to keep it here." else "No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
+        if (word.isEmpty()) item(span = whole) {
+            Column(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
+                    Tile(Icons.JOURNEY, "Journey", "${p.read.size} of ${m.content.cards.size} cards read", Modifier.weight(1f)) { go("journey/0") }
+                    Tile(Icons.READ, "Stories", "One for every card", Modifier.weight(1f)) { go("stories/0") }
+                }
+                Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
+                    Tile(Icons.BULB, "Facts", "${m.content.facts.size} quick questions", Modifier.weight(1f)) { go("facts/-1") }
+                    Tile(Icons.CHAT, "Big questions", "Five thinkers answer", Modifier.weight(1f)) { go("questions/0") }
+                }
+                Heading("All cards", Modifier.padding(top = 10.dp))
+            }
+        }
+        item(span = whole) { Bleed { Pills(listOf("All", "Gita", "Upanishads", "Ashtavakra", "Lao Tzu", "World"), filter) { filter = it } } }
+        items(found, key = { it.id }, contentType = { "card" }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier) { go("card/${c.id}") } }
+        if (found.isEmpty()) item(span = whole) { Text("No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
     }
 }
 
@@ -101,7 +115,7 @@ fun fieldColors() = OutlinedTextFieldDefaults.colors(
 
 /** Lets a row use the full width of the screen inside a grid with side padding. */
 @Composable
-private fun Bleed(content: @Composable () -> Unit) = androidx.compose.ui.layout.Layout(content) { l, c ->
+internal fun Bleed(content: @Composable () -> Unit) = androidx.compose.ui.layout.Layout(content) { l, c ->
     val more = 40.dp.roundToPx(); val x = l.first().measure(c.copy(minWidth = 0, maxWidth = c.maxWidth + more))
     layout(c.maxWidth, x.height) { x.place(-more / 2, 0) }
 }
