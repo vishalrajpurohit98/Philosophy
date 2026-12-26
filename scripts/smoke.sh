@@ -32,13 +32,14 @@ sees 'What brings you here'; shot welcome1; tap 'Calm my mind'; tap Next
 sees 'Make it yours'; tap 'One quiet notification a day'; sees 'Allow'; tap Allow; sees 'It makes no sound'; shot welcome3; tap Begin
 sees 'Today’s card'; shot today
 tap Learn; sees 'Search a word'; shot cards
+read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
+adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H * 2 / 5)) 600; sleep 2
 tap 'Act, then let go'; sees 'Your claim is on the action alone'; shot card
 tap Story; sees 'The eye of the bird'; shot story
 tap More; sees 'Share as a picture'; tap 'Share as a picture'; sleep 4; shot share; adb shell input keyevent BACK; sleep 1
 sees 'The eye of the bird'; tap More; sees 'Reading view'; tap 'Reading view'; sleep 2; shot reading; adb shell input keyevent BACK
 sees 'The eye of the bird'
-adb shell input keyevent BACK; sees 'Search a word'
-read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
+adb shell input keyevent BACK; sees 'Act, then let go'
 for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
 for _ in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 200; done
 sees 'Big questions'; shot learn; tap Journey; sees 'of 5 read'; shot journey; adb shell input keyevent BACK; sees 'Big questions'
