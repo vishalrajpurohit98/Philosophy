@@ -5,7 +5,7 @@ APP=io.github.vishalrajpurohit98.ashvattha
 mkdir -p shots
 rm -f shots/gone
 # The emulator program sometimes stops by itself. The workflow then tries once more. A fault in the app leaves the emulator running and fails at once.
-trap 'code=$?; if [ $code -ne 0 ] && ! timeout 20 adb get-state >/dev/null 2>&1; then touch shots/gone; echo "The emulator stopped"; fi; kill $(jobs -p) 2>/dev/null; exit $code' EXIT
+trap 'code=$?; if [ $code -ne 0 ] && ! timeout 20 adb get-state >/dev/null 2>&1; then touch shots/gone; echo "The emulator stopped"; fi; kill $(jobs -p) 2>/dev/null || true; exit $code' EXIT
 # A slow emulator may say that its own home screen is not responding. Trouble in this app is found in the log at the end.
 adb shell settings put global hide_error_dialogs 1
 sleep 20
