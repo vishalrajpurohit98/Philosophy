@@ -83,7 +83,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke
 <g data-p="28"><path d="M-40 420v-50c200-40 420-10 620 0s440-40 660-10v60Z" fill="var(--m3)"/><path d="M520 420c60-26 40-36 100-46s10-14 40-20c-10 12 40 14 0 30s-20 20 10 36Z" fill="var(--sun)" opacity=".8"/></g>
 </svg><div id="petals" aria-hidden="true"></div>
 <div class="wrap"><h1 id="h-today">What is on your mind?</h1><div class="row" id="moods" role="group" aria-label="Choose a feeling"></div><div id="deal"></div></div></div>
-<div class="wrap" id="planbox"></div>
+<div class="wrap" id="planbox" style="padding-bottom:28px"></div>
 <div class="wrap today" id="dwrap"><div id="daily" style="width:100%;display:grid;place-items:center"></div><div><h2>Today’s card</h2><p class="q" id="dq"></p><p class="soft" id="dn" style="max-width:60ch"></p><button class="go" id="dgo" style="margin-top:22px">Turn it over</button></div></div>
 <div class="more"><div class="wrap" id="more"></div></div>
 </section>
@@ -458,7 +458,7 @@ ${P.on?`<div class="pbox"><div class="row"><h3 style="flex:1">${D.toLocaleDateSt
 <div class="pbox"><h3>${P.on?'What you read':'What would you like each day?'}</h3>${sw('cards','Philosophy','One card a day for 40 days, place after place')}${sw('facts','Facts','One fact a day that you have not read')}
 ${P.facts?`<p style="font-weight:700;margin-top:18px">Topics for your facts</p><div class="row" style="margin-top:8px"><button class="chip" data-ptopic="-1" aria-pressed="${!P.topics.length}">All</button>${TOPICS.map((n,i)=>`<button class="chip" data-ptopic="${i}" aria-pressed="${P.topics.includes(i)}">${n}</button>`).join('')}</div>${P.on&&!pfact()?'<p style="margin-top:14px">You have read every fact in these topics. Choose another topic, or read them again.</p><button class="chip" id="pround" style="margin-top:10px">Read them again</button>':''}`:''}
 ${P.on?'<p class="soft" style="margin-top:18px;font-size:15px">The website cannot send reminders. The Android app can.</p><button class="chip" id="poff" style="margin-top:12px">Turn the plan off</button>':'<button class="go" id="pon" style="margin-top:20px;width:100%">Start the plan</button>'}</div>`}
-function planTick(k){const P=st.plan;if(k==='card'){const c=pcard();if(pcDone()){if(P.days.at(-1)===iso())P.days.pop()}else{mark('card',c.id,1);if(P.days.length===40)toast('You have finished the 40 days')}}else{const f=pfact();if(f)mark('fact',f.id,!pfDone())}save();planBox()}
+function planTick(k){const P=st.plan;if(k==='card'){const c=pcard();if(pcDone()){if(P.days.at(-1)===iso())P.days.pop()}else{mark('card',c.id,1);if(P.days.length===40)toast('You have finished the 40 days')}}else{const f=pfact();if(f)mark('fact',f.id,!pfDone())}save();today()}
 
 /* facts */
 let ft0=-1,fword='',fsh=[0,2];const FK=[['#5b4fc9', '#2c2370'], ['#c93356', '#6d1236'], ['#2b4a94', '#0d1238'], ['#1f7a54', '#0b3a2a'], ['#b45a14', '#6b2a12'], ['#8a5a12', '#3e2408'], ['#137a8a', '#06333f'], ['#c2440e', '#5e1a08'], ['#7a4a36', '#33190f'], ['#3f62c9', '#1b2566'], ['#8a3fb0', '#3a1452'], ['#b8322e', '#551010'], ['#3c7050', '#142e22']];
@@ -505,7 +505,7 @@ const RS={card:'read',story:'stories',fact:'seen'};
 function mark(kind,id,want){const k=RS[kind],was=want==null?st[k].includes(id):!want,pf=kind==='fact'?pfact():null,set=on=>{planMark(kind,id,on,pf);st[k]=on?[...new Set([...st[k],id])]:st[k].filter(x=>x!==id);save();marks()};set(!was);
  if(kind==='card'&&!was){const n=by(id).p;if(full(n)==5&&!(st.lit||[]).includes(n)){st.lit=[...(st.lit||[]),n];save();return toast(PLACES[n].n+' is lit')}}
  toast(was?'Moved back to To read':'Marked as read','Undo',()=>set(was))}
-function marks(){document.querySelectorAll('[data-mark]').forEach(b=>{const [k,i]=b.dataset.mark.split(':'),on=st[RS[k]].includes(i);b.setAttribute('aria-pressed',on);if(b.dataset.w)b.textContent=on?'Read, tap to undo':'Mark '+b.dataset.w+' as read';else b.setAttribute('aria-label',on?'Mark as not read':'Mark as read')});if(!document.querySelector('dialog[open]')){const v=document.querySelector('.view.on').id;if(v==='facts')factList();if(v==='today')planBox()}}
+function marks(){document.querySelectorAll('[data-mark]').forEach(b=>{const [k,i]=b.dataset.mark.split(':'),on=st[RS[k]].includes(i);b.setAttribute('aria-pressed',on);if(b.dataset.w)b.textContent=on?'Read, tap to undo':'Mark '+b.dataset.w+' as read';else b.setAttribute('aria-label',on?'Mark as not read':'Mark as read')});if(!document.querySelector('dialog[open]')){const v=document.querySelector('.view.on').id;if(v==='facts')factList();if(v==='today')today()}}
 const wide=(k,i,w)=>`<button class="chip" data-mark="${k}:${i}" data-w="${w}" aria-pressed="${st[RS[k]].includes(i)}" style="margin-top:16px">${st[RS[k]].includes(i)?'Read, tap to undo':'Mark '+w+' as read'}</button>`,
 rsw=(k,on,a,b)=>[`To read ${a}`,`Read ${b}`,'All'].map((t,i)=>`<button class="chip" data-show="${k}:${i}" aria-pressed="${i==on}">${t}</button>`).join(''),shows=(n,read)=>n==2||read==(n==1),nothing=n=>n==1?'Nothing is marked as read here yet.':'You have read everything here.';
 function openFact(id){run?.abort();const f=FACTS.find(x=>x.id===id);if(!f)return;cur={id:f.id,fact:f,w:f.q};tab=5;hush();clearTimeout(tm);
