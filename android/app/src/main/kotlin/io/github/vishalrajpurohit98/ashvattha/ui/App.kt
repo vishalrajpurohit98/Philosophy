@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import io.github.vishalrajpurohit98.ashvattha.Ai
 import io.github.vishalrajpurohit98.ashvattha.Card
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.graphics.graphicsLayer
@@ -131,14 +132,15 @@ fun App(m: AppModel) {
                     val a = s.split("/")
                     when (a[0]) {
                         "card" -> CardScreen(m, p, a[1], a.getOrNull(2)?.toIntOrNull() ?: 0, back, go) { showing = it }
-                        "chat" -> m.content.card(a[1])?.let { ChatScreen(m, p, it, back, go) }
+                        "chat" -> remember(a[1], m.content) { m.content.card(a[1])?.let(Ai::about) ?: m.content.fact(a[1])?.let { Ai.about(it, m.content.topics[it.topic].name) } }?.let { ChatScreen(m, p, it, back, go) }
+                        "plan" -> PlanScreen(m, p, back, go)
                         "read" -> m.content.card(a[1])?.let { ReadScreen(m, it, back) }
                         "facts" -> FactsScreen(m, p, a[1], back, go)
                         "journey" -> Journey(m, p, back, go)
                         "stories" -> Stories(m, p, back, go)
                         "questions" -> Questions(m, back, go)
                         "tale" -> TaleScreen(m, p, a[1].toInt(), back) { back(); go("card/$it") }
-                        else -> SettingsScreen(m, p, a.getOrNull(1) == "ai", back)
+                        else -> SettingsScreen(m, p, a.getOrNull(1) == "ai", back, go)
                     }
                 }
             }

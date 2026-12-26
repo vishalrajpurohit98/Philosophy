@@ -17,6 +17,10 @@ class Prefs(context: Context) {
     var welcomed: Boolean
         get() = p.getBoolean("welcomed", false)
         set(v) = p.edit().putBoolean("welcomed", v).apply()
+    /** The reader does not want the invitation to the plan. */
+    var noInvite: Boolean
+        get() = p.getBoolean("noInvite", false)
+        set(v) = p.edit().putBoolean("noInvite", v).apply()
     var remindAt: Int
         get() = p.getInt("remindAt", -1)
         set(v) = p.edit().putInt("remindAt", v).apply()

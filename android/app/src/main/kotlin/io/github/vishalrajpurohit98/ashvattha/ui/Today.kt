@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -57,11 +58,12 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
     var mood by rememberSaveable { mutableStateOf<String?>(null) }
     var deal by rememberSaveable { mutableStateOf(Random.nextInt()) }
     val hand = remember(mood, deal, m.content) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).sortedBy { it.id in p.read }.take(6) }
-    val c = m.daily
+    val c = m.daily; val plan = p.plan
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopLine("Ashvattha") { go("settings") }
         // One card for the day comes first. Everything else waits below it.
-        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 420.dp)) {
+        if (plan.on) PlanBox(m, p, go)
+        if (!plan.course) Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 420.dp)) {
             Row(Modifier.padding(18.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                 Text("Today’s card", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
                 if (c.id in p.read) Text("Read", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
@@ -72,11 +74,14 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
                 Text("Read today’s card", Modifier.clip(CircleShape).background(Color.White).padding(22.dp, 13.dp), hex(c.art.deep), style = Type.label)
             }
         }
+        LaunchedEffect(Unit) { if (!m.settled) { withFrameNanos { }; withFrameNanos { }; m.settled = true } }
+        if (!m.settled) return@Column Spacer(Modifier.height(900.dp))
+        if (!plan.on && m.invited) PlanInvite(m, go)
         Heading("What is on your mind?", Modifier.padding(20.dp, 34.dp, 20.dp, 8.dp))
         Pills(m.content.moods, mood) { mood = if (mood == it) null else it; deal = Random.nextInt() }
         key(mood, deal) { Hand(hand, m, p, go) }
-        val fact = m.content.factOfTheDay()
-        FactTile(m, fact, Modifier.padding(20.dp, 0.dp).fillMaxWidth()) { go("facts/${fact.id}") }
+        // The facts are read just after the start, so their place is kept free until then.
+        if (!plan.daily) if (!m.ready) Box(Modifier.padding(20.dp, 0.dp).fillMaxWidth().height(170.dp).clip(Round).background(tones.surface)) else { val fact = m.content.factOfTheDay(); FactTile(m, fact, Modifier.padding(20.dp, 0.dp).fillMaxWidth()) { go("facts/${fact.id}") } }
         Spacer(Modifier.height(24.dp))
     }
 }

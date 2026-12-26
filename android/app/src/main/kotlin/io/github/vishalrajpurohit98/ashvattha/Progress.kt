@@ -27,23 +27,26 @@ data class Progress(
     val notes: List<Note> = emptyList(), val done: List<Done> = emptyList(),
     val lit: Set<Int> = emptySet(), val draft: Map<String, String> = emptyMap(),
     val chat: Map<String, List<Msg>> = emptyMap(), val backup: Long = 0, val saved: Long = 0,
+    val plan: Plan = Plan(),
+    /** Facts that the reader doubts. */
+    val doubts: Set<String> = emptySet(),
 ) {
     val leaves get() = notes.size + done.size
     fun doneToday(card: String) = done.any { it.card == card && day(it.at) == LocalDate.now() }
 
     fun merge(o: Progress) = copy(
-        read = read + o.read, fav = fav + o.fav, facts = facts + o.facts, seen = seen + o.seen, stories = stories + o.stories, lit = lit + o.lit,
+        read = read + o.read, fav = fav + o.fav, facts = facts + o.facts, seen = seen + o.seen, stories = stories + o.stories, doubts = doubts + o.doubts, plan = if (o.plan.days.size + o.plan.log.size > plan.days.size + plan.log.size) o.plan else plan, lit = lit + o.lit,
         notes = (notes + o.notes).distinct(), done = (done + o.done).distinct(), draft = o.draft + draft,
         chat = (chat.keys + o.chat.keys).associateWith { k -> maxOf(chat[k].orEmpty(), o.chat[k].orEmpty(), compareBy { it.size }) },
     )
 
     fun summary(): String {
         fun n(c: Int, w: String) = "$c $w${if (c == 1) "" else "s"}"
-        return listOf(n(read.size, "card") + " read", n(stories.size, "story").replace("storys", "stories") + " read", n(seen.size, "fact") + " read", "${fav.size + facts.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
+        return listOf(n(read.size, "card") + " read", n(stories.size, "story").replace("storys", "stories") + " read", n(seen.size, "fact") + " read", "${fav.size + facts.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(plan.days.size, "plan day"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
     }
 
     fun json(): JSONObject = JSONObject()
-        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList())).put("facts", JSONArray(facts.toList())).put("seen", JSONArray(seen.toList())).put("stories", JSONArray(stories.toList()))
+        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList())).put("facts", JSONArray(facts.toList())).put("seen", JSONArray(seen.toList())).put("stories", JSONArray(stories.toList())).put("doubts", JSONArray(doubts.toList())).put("plan", plan.json())
         .put("notes", JSONArray(notes.map { JSONObject().put("card", it.card).put("t", it.at).put("text", it.text) }))
         .put("done", JSONArray(done.map { JSONObject().put("card", it.card).put("t", it.at) }))
         .put("draft", JSONObject(draft)).put("backup", backup).put("saved", saved)
@@ -59,22 +62,23 @@ data class Progress(
             fun ids(k: String) = list(k).filterIsInstance<String>().filter { it in known }.toSet()
             fun factIds(k: String) = list(k).filterIsInstance<String>().filter { it.matches(Regex("f\\d{1,3}")) }.toSet()
             fun entries(k: String) = list(k).filterIsInstance<JSONObject>().filter { it.optString("card") in known && it.optLong("t") > 0 }
-            fun <T> map(k: String, f: (JSONObject, String) -> T?) = o.optJSONObject(k)?.let { m ->
-                m.keys().asSequence().filter { it in known }.mapNotNull { id -> f(m, id)?.let { id to it } }.toMap()
+            val fact = Regex("f\\d{1,3}")
+            fun <T> map(k: String, facts: Boolean, f: (JSONObject, String) -> T?) = o.optJSONObject(k)?.let { m ->
+                m.keys().asSequence().filter { it in known || (facts && it.matches(fact)) }.mapNotNull { id -> f(m, id)?.let { id to it } }.toMap()
             }.orEmpty()
             return Progress(
                 ids("read"), ids("fav"), factIds("facts"), factIds("seen"), list("stories").filterIsInstance<String>().filter { it in known || it.matches(Regex("t[0-2]")) }.toSet(),
                 entries("notes").map { Note(it.getString("card"), it.optString("text").take(4000), it.getLong("t")) },
                 entries("done").map { Done(it.getString("card"), it.getLong("t")) },
                 list("lit").mapNotNull { (it as? Number)?.toInt() }.filter { it in 0..7 }.toSet(),
-                map("draft") { m, id -> m.optString(id).take(2000) },
-                map("chat") { m, id ->
+                map("draft", false) { m, id -> m.optString(id).take(2000) },
+                map("chat", true) { m, id ->
                     m.optJSONArray(id)?.let { a ->
                         (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("r") in setOf("user", "assistant") }
                             .map { Msg(it.getString("r") == "user", it.optString("c").take(20000)) }.takeLast(60)
                     }
                 },
-                o.optLong("backup"), o.optLong("saved"),
+                o.optLong("backup"), o.optLong("saved"), Plan.from(o.optJSONObject("plan")), factIds("doubts"),
             )
         }
     }
@@ -85,11 +89,13 @@ class Backup(val made: String, val progress: Progress)
 
 /** Keeps the progress in memory and writes every change to one file, in the background and never half-written. */
 class Store(dir: File, private val known: Set<String>) {
+    companion object {
+        /** For the reminder and the widget, which run without the app. */
+        fun peek(dir: File, known: Set<String>) = try { Progress.from(JSONObject(String(AtomicFile(File(dir, "progress.json")).readFully())), known) } catch (e: IOException) { Progress() } catch (e: JSONException) { Progress() }
+    }
     private val file = AtomicFile(File(dir, "progress.json"))
     private val writer = Executors.newSingleThreadExecutor()
-    private val state = MutableStateFlow(
-        try { Progress.from(JSONObject(String(file.readFully())), known) } catch (e: IOException) { Progress() } catch (e: JSONException) { Progress() }
-    )
+    private val state = MutableStateFlow(peek(dir, known))
     val progress = state.asStateFlow()
 
     fun update(f: (Progress) -> Progress) {

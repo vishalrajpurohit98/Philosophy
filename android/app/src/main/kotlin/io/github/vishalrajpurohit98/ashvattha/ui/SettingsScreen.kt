@@ -101,7 +101,7 @@ private fun Section(title: String, note: String? = null, content: @Composable ()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(m: AppModel, p: Progress, onlyAi: Boolean, back: () -> Unit) {
+fun SettingsScreen(m: AppModel, p: Progress, onlyAi: Boolean, back: () -> Unit, go: (String) -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val clip = LocalClipboard.current; val links = LocalUriHandler.current
     var found by remember { mutableStateOf<Backup?>(null) }; var message by remember { mutableStateOf("") }; var paste by remember { mutableStateOf("") }
     fun check(t: String) {
@@ -124,6 +124,10 @@ fun SettingsScreen(m: AppModel, p: Progress, onlyAi: Boolean, back: () -> Unit) 
             Section("Text size") {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { TextSize(m, tones.bg) }
                 Reading(m) { Text(m.daily.meaning, color = tones.ink, style = Type.body) }
+            }
+            Section("Daily plan") {
+                Row(Modifier.fillMaxWidth().toggleable(p.plan.on, role = Role.Switch) { on -> m.editPlan { it.copy(on = on) } }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Text("A card a day for 40 days, and a fact a day", Modifier.weight(1f), tones.ink, style = Type.body); Switch(p.plan.on, null) }
+                QuietButton("Open the plan") { go("plan") }
             }
             Section("Daily reminder") { ReminderChoice(m) }
             if (remember { DailyWidget.canAdd(context) }) Section("Home screen widget") {

@@ -15,7 +15,8 @@ Open `site/index.html` in a browser. There is nothing to install or build.
 
 ## Deploy
 
-Each push to `main` runs `scripts/check.mjs` and then deploys `site/` to GitHub Pages.
+Each push to `main` runs `scripts/check.mjs`, builds the website with `scripts/build.mjs` and deploys it to GitHub Pages.
+`site/index.html` is one complete file that also works on its own. The build moves its fonts and long texts into files of their own, and adds a service worker so that the site opens quickly and works offline after the first visit.
 Pages must be switched on once: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
 
 ## Android app
@@ -25,7 +26,7 @@ Pages must be switched on once: **Settings > Pages > Build and deployment > Sour
 Its words, card pictures and symbols come from `site/index.html`. After you change them there, run:
 
 ```
-node scripts/export.mjs      # writes content.json for the app
+node scripts/export.mjs      # writes the app's text files in android/app/src/main/assets
 python3 scripts/scenes.py    # only if a story picture changed
 ```
 
@@ -52,6 +53,10 @@ Then add these under **Settings > Secrets and variables > Actions**. Never commi
 The Android app has three screens: Today, Learn (journey, stories, facts, big questions and all cards) and You (the tree and saved cards). A card shows its short meaning first; “Go deeper” opens the rest.
 
 **Read and to read:** Every card, story and fact has a “Mark as read” button. Opening one does not mark it. The lists show what is still to read, what is read, or both.
+
+**Daily plan:** One card a day for 40 days, one fact a day, or both. A day counts when its reading is marked as read, so a missed day waits. The rules are in `Plan.kt` for the app and in the “daily plan” part of `site/index.html`; both keep the same data, so backups work in either.
+
+**Questions about facts:** Each fact opens with “Ask about this fact” and “Report this fact”. Facts that were checked show their source, listed in `content/facts.mjs`; the others say that they are not checked yet.
 
 **In the app only:** Hinglish text, a daily reminder, a home screen widget, sharing a card as a picture, a reading view and text size. The short Hinglish text is in `content/hinglish.mjs`.
 

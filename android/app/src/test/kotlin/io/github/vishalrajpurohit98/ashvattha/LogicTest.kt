@@ -87,4 +87,36 @@ class LogicTest {
         assertEquals(setOf("f1", "f550", "f2"), b.merge(Progress(seen = setOf("f2"))).seen)
         assertEquals(emptySet<String>(), Progress.from(org.json.JSONObject("""{"stories":["t9","nope"],"seen":["x"]}"""), known).stories)
     }
+
+    @Test fun theCourseWaitsForTheReader() {
+        assertEquals((0..7).flatMap { listOf(it, it, it, it, it) }, content.course.map { it.place })
+        var p = Progress(plan = Plan(on = true, facts = false)); val a = content.course[0].id; val b = content.course[1].id
+        assertEquals(a, p.plan.card(content, "2027-01-01")?.id)
+        // Another card changes nothing. Today's card finishes the day, and only one day at a time.
+        p = p.markCard(content, b, true, "2027-01-01"); assertEquals(0, p.plan.days.size)
+        p = p.markCard(content, a, true, "2027-01-01"); assertEquals(listOf("2027-01-01"), p.plan.days); assertEquals(a, p.plan.card(content, "2027-01-01")?.id); assertTrue(p.plan.done(content, p.seen, "2027-01-01"))
+        assertEquals(0, p.markCard(content, a, false, "2027-01-01").plan.days.size); assertTrue(b in p.reopenCard("2027-01-01").read)
+        // Five missed days later it is still day 2, and a card that was read before still gets its day.
+        assertEquals(1, p.plan.day("2027-01-06")); assertEquals(b, p.plan.card(content, "2027-01-06")?.id)
+        p = p.markCard(content, b, true, "2027-01-06"); assertEquals(2, p.plan.days.size)
+        val all = Plan(on = true, facts = false, days = (1..40).map { java.time.LocalDate.of(2027, 1, 1).plusDays(it.toLong()).toString() })
+        assertEquals(content.course[39].id, all.card(content, all.days.last())?.id); assertNull(all.card(content, "2027-06-01")); assertTrue(all.done(content, emptySet(), "2027-06-01"))
+    }
+
+    @Test fun theDailyFactChangesTopicAndNeverRepeats() {
+        var p = Progress(plan = Plan(on = true, cards = false, topics = setOf(0, 5))); val start = java.time.LocalDate.of(2027, 1, 1); val got = ArrayList<Fact>()
+        repeat(12) { d -> val day = start.plusDays(d * 2L).toString(); val f = p.plan.fact(content, p.seen, day)!!; assertEquals(f, p.plan.fact(content, p.seen, start.plusDays(d * 2L + 1).toString())); p = p.markFact(content, f.id, true, day); assertEquals(f, p.plan.fact(content, p.seen, day)); got += f }
+        assertEquals(12, got.toSet().size); assertEquals(List(6) { listOf(0, 5) }.flatten(), got.map { it.topic })
+        val last = start.plusDays(22).toString(); assertEquals(got.last().id, p.markFact(content, got.last().id, false, last).plan.fact(content, p.seen - got.last().id, last)?.id)
+        val every = content.facts.map { it.id }.toSet(); assertNull(p.plan.fact(content, every, "2028-01-01")); assertEquals(0, p.plan.copy(again = "2028-01-01").fact(content, every, "2028-01-01")?.topic)
+        assertNull(Plan(on = false).fact(content, emptySet(), "2027-01-01"))
+    }
+
+    @Test fun thePlanIsInTheBackup() {
+        val plan = Plan(true, true, false, setOf(2, 7), listOf("2027-01-01", "2027-01-03"), mapOf("2027-01-02" to "f9"), "2027-01-02")
+        val p = Progress(plan = plan, doubts = setOf("f41"), chat = mapOf("f41" to listOf(Msg(true, "Why?"))), draft = mapOf("f41" to "no")); val b = Progress.from(p.json(), known)
+        assertEquals(plan, b.plan); assertEquals(p.doubts, b.doubts); assertEquals(p.chat, b.chat); assertTrue(b.draft.isEmpty())
+        assertEquals(plan, Progress(plan = Plan(on = true)).merge(p).plan); assertEquals(Plan(), Progress.from(JSONObject("{}"), known).plan)
+        assertEquals(Plan(on = true), Plan.from(JSONObject("""{"on":true,"days":["soon",4],"topics":[99],"log":{"x":"f1","2027-01-01":"zz"},"again":"never"}""")))
+    }
 }

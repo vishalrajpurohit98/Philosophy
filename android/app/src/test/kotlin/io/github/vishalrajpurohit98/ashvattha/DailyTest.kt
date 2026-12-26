@@ -58,6 +58,11 @@ class DailyTest {
         DailyReceiver().onReceive(c, Intent(Reminder.FIRE)); assertEquals(1, notes.size()); assertEquals(1, alarms.scheduledAlarms.size)
         val n = notes.allNotifications[0]; assertEquals(Content.load(c).daily().title, n.extras.getString("android.title"))
         assertEquals("card/${Content.load(c).daily().id}", shadowOf(n.contentIntent).savedIntent.getStringExtra(MainActivity.OPEN))
+        // With a plan, the reminder names the day, and says nothing once the reading is done.
+        val content = Content.load(c); val today = LocalDate.now().toString(); val file = File(c.filesDir, "progress.json")
+        file.writeText(Progress(plan = Plan(on = true)).json().toString()); Reminder.show(c); assertEquals("Day 1: ${content.course[0].title}", notes.allNotifications.last().extras.getString("android.title")); assertEquals(content.course[0].id, content.cardNow(Plan(on = true)).id)
+        file.writeText(Progress(plan = Plan(on = true, cards = false)).json().toString()); Reminder.show(c); assertEquals("Your fact for today", notes.allNotifications.last().extras.getString("android.title")); assertEquals("facts/f1", shadowOf(notes.allNotifications.last().contentIntent).savedIntent.getStringExtra(MainActivity.OPEN))
+        file.writeText(Progress(plan = Plan(on = true, days = listOf(today), log = mapOf(today to "f1"))).json().toString()); Reminder.show(c); assertEquals(0, notes.size()); file.delete()
         Prefs(c).remindAt = -1; Reminder.schedule(c); assertEquals(0, alarms.scheduledAlarms.size)
     }
 

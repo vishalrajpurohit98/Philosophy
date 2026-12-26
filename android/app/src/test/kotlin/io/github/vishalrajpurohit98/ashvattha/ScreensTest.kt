@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,12 +76,14 @@ class ScreensTest {
     private fun topic(t: String) { ui.onAllNodes(hasText(t) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).onFirst().performClick(); ui.waitForIdle() }
     private fun SemanticsNodeInteraction.there() = apply { assertExists() }
     private fun back() { ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }; ui.waitForIdle() }
+    /** The facts and long texts are read on another thread just after the start. */
+    private fun model() = ViewModelProvider(ui.activity)[AppModel::class.java].also { m -> var n = 0; while (!m.ready && n++ < 400) { Thread.sleep(25); ui.waitForIdle() }; assertTrue(m.ready); ui.waitForIdle() }
     private fun icon(d: String) = ui.onNodeWithContentDescription(d)
 
     @Test fun walkThroughTheApp() {
         text("What is on your mind?").there(); shot("01-today")
         tap("Anger"); shot("02-anger")
-        ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performClick(); shot("03-turned")
+        ui.onAllNodes(SemanticsMatcher("can be turned over") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Turn over" }).onFirst().performSemanticsAction(SemanticsActions.OnClick); shot("03-turned")
         press("Read more"); icon("Ask about this card").there(); shot("04-card")
         text("In simple words").there(); text("From daily life").there(); ui.onAllNodesWithText("Key words").assertCountEquals(0); press("Go deeper"); text("What is happening here").performScrollTo(); shot("04b-deeper"); text("Key words").performScrollTo(); shot("04c-words"); press("Next: the story"); shot("05-story"); press("Read the full story"); text("Show the short version").there(); shot("05b-full-story"); press("Meaning"); text("Other ways to see it").performScrollTo(); shot("06-views"); press("Practice"); ui.waitForIdle(); press("I did this"); text("Done today").there(); shot("07-practice")
         press("Grow a leaf"); text("Write a line first.").there()
@@ -112,7 +115,7 @@ class ScreensTest {
     }
 
     @Test fun factsAndNewCards() {
-        text("Fact of the day").performScrollTo(); shot("40-today-fact")
+        model(); text("Fact of the day").performScrollTo(); shot("40-today-fact")
         tap("Learn"); ui.waitForIdle(); tap("Facts"); ui.waitForIdle(); shot("41-facts"); text("One long evening").there(); text("Three days. Spread-out").there()
         text("One long evening").performClick(); ui.waitForIdle(); text("Source: Cepeda").there(); shot("43-fact-open")
         ui.onAllNodesWithContentDescription("Share as a picture").onFirst().there(); ui.onAllNodesWithContentDescription("Save this fact").onFirst().performClick(); icon("Remove from saved").there()
@@ -124,7 +127,27 @@ class ScreensTest {
             ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("All cards")); pill(group); shot("45-$group")
             ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(card)); ui.onAllNodes(hasClickAction() and hasText(card)).onFirst().performClick(); ui.waitForIdle(); shot("46-$group-card"); tap("Story"); shot("47-$group-story"); back()
         }
-        tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); back(); ui.waitForIdle(); text("Fact of the day").performScrollTo().performClick(); ui.waitForIdle(); topic("Shareer"); text("Kiske shareer mein").there(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
+        tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); model(); back(); ui.waitForIdle(); text("Fact of the day").performScrollTo().performClick(); ui.waitForIdle(); topic("Shareer"); text("Kiske shareer mein").there(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
+    }
+
+    @Test fun theDailyPlan() {
+        val m = model(); press("See the plan"); shot("60-plan-start"); press("Start the plan"); shot("61-plan"); text("0 of 40 days done").there(); text("What you read").performScrollTo(); shot("62-plan-choices"); back()
+        text("Day 1 of 40").there(); text("Your fact: Mind").there(); ui.onAllNodesWithText("Fact of the day", substring = true).assertCountEquals(0); shot("63-today-plan")
+        // The card's own button finishes the day too.
+        ui.onAllNodes(hasClickAction() and hasText(m.content.course[0].title)).onFirst().performClick(); ui.waitForIdle(); icon("Mark as read").performClick(); back(); icon("Today’s card is done").there(); text("Tomorrow: ${m.content.course[1].title}").there()
+        ui.onNodeWithContentDescription("Mark today’s fact as read").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); ui.waitForIdle(); text("Done for today").there(); shot("64-today-done"); assertEquals(setOf("f1"), m.progress.value.seen)
+        press("Timetable"); text("1 of 40 days done").there(); ui.onNodeWithContentDescription("Day 1, ${m.content.course[0].title}, done").there(); shot("65-plan-day-1"); press("Turn the plan off"); back(); text("Today’s card").there()
+        ui.runOnUiThread { m.editPlan { Plan(on = true, days = (1..40).map { "2026-10-${"%02d".format(it.coerceAtMost(30))}" }) }; m.toggleSaved(m.content.cards[3]); m.reflect(m.content.cards[3], "I washed the cup slowly.") }; Thread.sleep(50)
+        ui.mainClock.advanceTimeBy(6000); ui.waitForIdle(); press("Look back"); text("You finished the 40 days").there(); shot("66-finished"); press("Start the 40 days again"); text("0 of 40 days done").there()
+    }
+
+    @Test fun askingAboutAFact() {
+        val m = model(); tap("Learn"); ui.waitForIdle(); tap("Facts"); ui.waitForIdle(); topic("Body"); ui.onNode(hasSetTextAction()).performTextInput("100,000 times"); ui.waitForIdle()
+        text("Your heart beats about").performClick(); ui.waitForIdle(); text("Not yet checked").there(); shot("70-fact-open"); press("Report this fact"); assertEquals(setOf("f81"), m.progress.value.doubts); text("Remove my report").there()
+        press("Ask about this fact"); text("Connect a free AI model first").there()
+        ui.runOnUiThread { m.updateAi(AiSettings(Provider.GROQ, mapOf(Provider.GROQ to "k"), mapOf(Provider.GROQ to "x"))) }; ui.waitForIdle(); text("Is this really true?").there(); shot("71-fact-chat"); back()
+        icon("Clear search").performClick(); ui.waitForIdle(); pill("Reported"); text("Send this list").there(); text("Your heart beats about").there(); shot("72-reported")
+        val brief = Ai.about(m.content.fact("f81")!!, "Body").brief; assertTrue("has not been checked" in brief && "Topic: Body" in brief); assertTrue("Source: CERN" in Ai.about(m.content.fact("f458")!!, "Inventions").brief)
     }
 
     @Test fun markAsRead() {
