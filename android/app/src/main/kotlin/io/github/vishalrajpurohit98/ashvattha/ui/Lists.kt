@@ -70,7 +70,15 @@ fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) = 
 }
 
 private val marks = Regex("[\\u0300-\\u036f]")
-private fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
+internal fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
+
+@Composable
+fun SearchField(value: String, hint: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
+    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), textStyle = Type.body, placeholder = { Text(hint, color = tones.soft, style = Type.body) },
+        leadingIcon = { Glyph(Icons.SEARCH, tones.soft, Modifier.size(22.dp)) }, trailingIcon = if (value.isEmpty()) null else ({ RoundButton(Icons.CLOSE, "Clear search", back = Color.Transparent) { onChange("") } }),
+        singleLine = true, shape = CircleShape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }, colors = fieldColors())
+}
 
 @Composable
 fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
@@ -79,14 +87,11 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.depth.simple, c.depth.words.toString(), c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
     val word = plain(find.trim())
     val found = remember(word, filter, m.content) { index.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
-    val focus = LocalFocusManager.current
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
         item(span = whole) { Bleed { TopLine("Learn") { go("settings") } } }
         item(span = whole) {
-            OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth(), textStyle = Type.body, placeholder = { Text("Search a word, verse or idea", color = tones.soft, style = Type.body) },
-                leadingIcon = { Glyph(Icons.SEARCH, tones.soft, Modifier.size(22.dp)) }, trailingIcon = if (find.isEmpty()) null else ({ RoundButton(Icons.CLOSE, "Clear search", back = Color.Transparent) { find = "" } }),
-                singleLine = true, shape = CircleShape, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() }, colors = fieldColors())
+            SearchField(find, "Search a word, verse or idea") { find = it }
         }
         if (word.isEmpty()) item(span = whole) {
             Column(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(12.dp)) {
@@ -95,7 +100,7 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
                     Tile(Icons.READ, "Stories", "One for every card", Modifier.weight(1f)) { go("stories/0") }
                 }
                 Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-                    Tile(Icons.BULB, "Facts", "${m.content.facts.size} quick questions", Modifier.weight(1f)) { go("facts/-1") }
+                    Tile(Icons.BULB, "Facts", "${m.content.facts.size} to read and share", Modifier.weight(1f)) { go("facts/-1") }
                     Tile(Icons.CHAT, "Big questions", "Five thinkers answer", Modifier.weight(1f)) { go("questions/0") }
                 }
                 Heading("All cards", Modifier.padding(top = 10.dp))

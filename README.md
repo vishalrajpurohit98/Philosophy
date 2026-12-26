@@ -2,7 +2,7 @@
 
 An illustrated app for learning the Bhagavad Gita, the Upanishads and world philosophy.
 
-- 40 short facts on the mind, body, space, nature and everyday science, each with a source
+- 550 short facts on thirteen topics, in one list with search, each shareable as a picture
 - 40 cards with the verse, meaning, story, viewpoints, a practice and a private reflection
 - Journey map, picture stories, five sages, a web of ideas and a tree that grows with your reflections
 - AI chat about any card, using your own key for Groq, OpenRouter, Google Gemini, Mistral, Cerebras or an OpenAI-compatible service
@@ -53,7 +53,7 @@ The Android app has three screens: Today, Learn (journey, stories, facts, big qu
 
 **In the app only:** Hinglish text, a daily reminder, a home screen widget, sharing a card as a picture, a reading view and text size. The short Hinglish text is in `content/hinglish.mjs`.
 
-**Longer explanations, full stories and facts** are in `content/deep.mjs`, `content/deep-hinglish.mjs` and `content/facts.mjs`. Run `node scripts/export.mjs` after a change; it updates the app and the website.
+**Longer explanations, full stories and facts** are in `content/deep.mjs`, `content/deep-hinglish.mjs` and `content/facts.mjs`. Short facts are one line each in `content/more-facts.txt`; keep their numbers. Run `node scripts/export.mjs` after a change; it updates the app and the website.
 
 ## Change the content
 

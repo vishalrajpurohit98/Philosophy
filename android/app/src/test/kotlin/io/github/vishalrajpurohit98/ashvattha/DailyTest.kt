@@ -74,6 +74,9 @@ class DailyTest {
             val b = Pictures.poster(c, x); assertEquals(1080, b.width); assertEquals(1350, b.height)
             if (!hinglish && x.id in setOf("g247", "asato", "epic") || hinglish && x.id == "g270") save(b, "41-poster-${x.id}")
         }
+        for (hinglish in listOf(false, true)) Content.load(c, hinglish).let { all -> all.facts.forEachIndexed { n, f ->
+            if (n % 7 == 0) Pictures.poster(c, f, all.topics[f.topic], all.symbols.getValue(f.symbol), 0xFF5B4FC9.toInt(), 0xFF2C2370.toInt()).let { b -> assertEquals(1350, b.height); if (n in setOf(0, 210, 448)) save(b, "42-fact-poster-${if (hinglish) "hi-" else ""}$n") }
+        } }
         // Android keeps the folders of the first test's app for the whole run.
         (androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.get(null) as MutableMap<*, *>).clear()
         val i = Pictures.share(c, Content.load(c).cards[0]); assertEquals(Intent.ACTION_CHOOSER, i.action); assertTrue(File(c.cacheDir, "share/act-then-let-go.png").length() > 10_000)

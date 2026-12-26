@@ -82,7 +82,7 @@ class Content(json: String, val hinglish: Boolean = false) {
 
     /** The card of the day. Everybody gets the same one, and all of them come round. */
     fun daily(day: LocalDate = LocalDate.now()) = cards[((day.toEpochDay() * 7) % cards.size).toInt()]
-    fun factOfTheDay(day: LocalDate = LocalDate.now()) = facts[((day.toEpochDay() * 11) % facts.size).toInt()]
+    fun factOfTheDay(day: LocalDate = LocalDate.now()) = facts[((day.toEpochDay() * 211) % facts.size).toInt()]
 
     companion object {
         fun load(c: Context, hinglish: Boolean = false) = Content(c.assets.open("content.json").bufferedReader().use { it.readText() }, hinglish)
