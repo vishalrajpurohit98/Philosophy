@@ -31,15 +31,16 @@ shot() { sleep 2; adb exec-out screencap -p > "shots/$1.png"; }
 
 # The welcome, with the reminder turned on.
 sees 'What brings you here'; shot welcome1; tap 'Calm my mind'; tap Next
+[ "${TAB:-}" = Cards ] && { sees 'Every card has two sides'; tap Next; }
 sees 'Make it yours'; tap 'One quiet notification a day'; sees 'Allow'; tap Allow; sees 'It makes no sound'; shot welcome3; tap Begin
 sees 'Today’s card'; shot today
-tap Learn; sees 'Search a word'; shot cards
+tap "${TAB:-Learn}"; sees 'Search a word'; shot cards
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H * 2 / 5)) 600; sleep 2
 alive() { adb get-state 2>&1 | head -1 | sed "s/^/after $1: /"; }
 alive scroll; shot scrolled
 case "${TRY:-}" in
-  learn) tap 'Act, then let go' ;;
+  learn*) tap "${CARD:-Act, then let go}" ;;
   today) tap Today; sleep 2; adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 300; sleep 1; tap 'Read today’s card' ;;
   stories) adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 300; sleep 2; tap Stories; sleep 3; alive stories; shot stories; adb shell input keyevent BACK; sleep 2; tap Journey; sleep 3; alive journey; shot journey; tap 'Act, then let go' ;;
 esac

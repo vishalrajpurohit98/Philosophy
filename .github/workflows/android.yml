@@ -70,25 +70,36 @@ jobs:
     name: Open the app on an emulator
     needs: build
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { try: [learn, today, stories] } }
-    env: { TRY: '${{ matrix.try }}' }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { try: learn-same, api: 35, still: true }
+          - { try: learn-other, api: 35, still: true, card: Your own path }
+          - { try: learn-old, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-34, api: 34, still: true }
+          - { try: learn-moving, api: 35, still: false }
+    env: { TRY: '${{ matrix.try }}', TAB: '${{ matrix.tab }}', CARD: '${{ matrix.card }}', GH_TOKEN: '${{ github.token }}' }
+    permissions: { actions: read, contents: read }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: ashvattha-apk
           path: out
+      - if: matrix.old
+        run: rm -rf out && gh run download 51830508496 -R "$GITHUB_REPOSITORY" -n ashvattha-apk -D out && ls out
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: true
+          disable-animations: ${{ matrix.still }}
           script: bash scripts/smoke.sh
       - uses: actions/upload-artifact@v7
         if: always()
