@@ -74,11 +74,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { try: learn-same, api: 35, still: true }
-          - { try: learn-other, api: 35, still: true, card: Your own path }
-          - { try: learn-old, api: 35, still: true, tab: Cards, old: true }
-          - { try: learn-34, api: 34, still: true }
-          - { try: learn-moving, api: 35, still: false }
+          - { try: learn-new0, api: 35, still: true }
+          - { try: learn-new1, api: 35, still: true }
+          - { try: learn-new2, api: 35, still: true }
+          - { try: learn-new3, api: 35, still: true }
+          - { try: learn-new4, api: 35, still: true }
+          - { try: learn-new5, api: 35, still: true }
+          - { try: learn-old0, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-old1, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-old2, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-old3, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-old4, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-old5, api: 35, still: true, tab: Cards, old: true }
+          - { try: learn-a34-0, api: 34, still: true }
+          - { try: learn-a34-1, api: 34, still: true }
+          - { try: learn-a34-2, api: 34, still: true }
+          - { try: learn-a34-3, api: 34, still: true }
     env: { TRY: '${{ matrix.try }}', TAB: '${{ matrix.tab }}', CARD: '${{ matrix.card }}', GH_TOKEN: '${{ github.token }}' }
     permissions: { actions: read, contents: read }
     steps:
