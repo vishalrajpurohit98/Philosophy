@@ -70,28 +70,13 @@ jobs:
     name: Open the app on an emulator
     needs: build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { try: fixed0 }
-          - { try: fixed1 }
-          - { try: fixed2 }
-          - { try: fixed3 }
-          - { try: fixed4 }
-          - { try: fixed5 }
-          - { try: fixed6 }
-          - { try: fixed7 }
-    env: { TAB: '${{ matrix.tab }}', PLAIN: '${{ matrix.plain }}', GH_TOKEN: '${{ github.token }}' }
-    permissions: { actions: read, contents: read }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: ashvattha-apk
           path: out
-      - if: matrix.old
-        run: rm -rf out && gh run download 51830508496 -R "$GITHUB_REPOSITORY" -n ashvattha-apk -D out && ls out
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -106,11 +91,22 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash scripts/smoke.sh
-      - run: sudo dmesg | grep -vi audit | tail -25; free -m; sudo ls -la /var/crash /tmp/android-* 2>/dev/null | head -20
+      - name: Did the emulator stop, or did the app fail?
+        if: steps.first.outcome == 'failure'
+        run: test -f shots/gone
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        if: steps.first.outcome == 'failure'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash scripts/smoke.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emulator-screenshots-${{ matrix.try }}
+          name: emulator-screenshots-${{ matrix.n }}
           path: shots/
 
   release:
