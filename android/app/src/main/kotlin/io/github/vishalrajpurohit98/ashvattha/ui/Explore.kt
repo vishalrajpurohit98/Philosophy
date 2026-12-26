@@ -93,20 +93,25 @@ fun Questions(m: AppModel, back: () -> Unit, go: (String) -> Unit) {
 
 /** The stories told in pictures, then the story of every card. */
 @Composable
-fun Stories(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) =
+fun Stories(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) {
+    var show by rememberSaveable { mutableIntStateOf(0) }
+    val tales = m.content.tales.indices.filter { shows(show, "t$it" in p.stories) }; val cards = m.content.cards.filter { shows(show, it.id in p.stories) }
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 60.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) { Bleed { BackLine("Stories", back) } }
-        items(m.content.tales.size, span = { GridItemSpan(maxLineSpan) }) { i -> TaleCard(m, i, Modifier.fillMaxWidth()) { go("tale/$i") } }
-        item(span = { GridItemSpan(maxLineSpan) }) { Heading("One for every card", Modifier.padding(top = 14.dp)) }
-        items(m.content.cards, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier, c.story.title) { go("card/${c.id}/1") } }
+        item(span = { GridItemSpan(maxLineSpan) }) { ReadSwitch(show, m.content.tales.size + m.content.cards.size - p.stories.size, p.stories.size) { show = it } }
+        items(tales, key = { "t$it" }, span = { GridItemSpan(maxLineSpan) }) { i -> TaleCard(m, i, Modifier.fillMaxWidth(), "t$i" in p.stories) { go("tale/$i") } }
+        if (cards.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Heading("One for every card", Modifier.padding(top = 14.dp)) }
+        items(cards, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.stories, Modifier, c.story.title) { go("card/${c.id}/1") } }
+        if (tales.isEmpty() && cards.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { Text(nothing(show), Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
     }
+}
 
 @Composable
-fun TaleCard(m: AppModel, i: Int, modifier: Modifier, onClick: () -> Unit) {
+fun TaleCard(m: AppModel, i: Int, modifier: Modifier, read: Boolean, onClick: () -> Unit) {
     val t = m.content.tales[i]
     Column(modifier.press(onClick = onClick).clip(Round).background(tones.surface)) {
         Scene("t_${i}_${if (i == 1) 1 else 3}", null, Modifier.fillMaxWidth().aspectRatio(1.6f))
-        Column(Modifier.padding(16.dp, 14.dp)) { Heading(t.title, style = Type.heading); Text(t.from, color = tones.soft, style = Type.small) }
+        Column(Modifier.padding(16.dp, 14.dp)) { Heading(t.title, style = Type.heading); Text(if (read) "Read, ${t.from}" else t.from, color = tones.soft, style = Type.small) }
     }
 }
 
@@ -142,10 +147,10 @@ private fun Web(c: Content, go: (String) -> Unit) {
 }
 
 @Composable
-fun TaleScreen(m: AppModel, i: Int, back: () -> Unit, open: (String) -> Unit) {
+fun TaleScreen(m: AppModel, p: Progress, i: Int, back: () -> Unit, open: (String) -> Unit) {
     val t = m.content.tales[i]; val state = rememberPagerState { t.scenes.size }; val scope = rememberCoroutineScope(); val last = state.currentPage == t.scenes.lastIndex
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.padding(20.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading(t.title, Modifier.weight(1f)) }
+        Row(Modifier.padding(20.dp, 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading(t.title, Modifier.weight(1f)); val read = "t$i" in p.stories; RoundButton(Icons.CHECK, if (read) "Mark as not read" else "Mark as read", on = read) { m.toggleStory("t$i") } }
         HorizontalPager(state, Modifier.weight(1f)) { n -> Reading(m) {
             // The picture moves in slowly while its page is open.
             val zoom by animateFloatAsState(if (state.settledPage == n) 1.08f else 1f, tween(7000), label = "zoom")

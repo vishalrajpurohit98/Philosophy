@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -151,3 +152,21 @@ fun Tile(icon: String, title: String, text: String, modifier: Modifier, onClick:
     Column(modifier.fillMaxHeight().press(onClick = onClick).clip(Round).background(tones.surface).padding(16.dp), Arrangement.spacedBy(2.dp)) {
         Glyph(icon, tones.accent, Modifier.size(26.dp)); Heading(title, Modifier.padding(top = 6.dp), Type.heading); Text(text, color = tones.soft, style = Type.small)
     }
+
+/** Marks a card, a story or a fact as read, or takes the mark away. */
+@Composable
+fun ReadButton(what: String, read: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    Row(modifier.fillMaxWidth().heightIn(min = 50.dp).press(onClick = onClick).clip(CircleShape).background(if (read) tones.ink else tones.surface).padding(horizontal = 24.dp, vertical = 13.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        Glyph(Icons.CHECK, if (read) tones.bg else tones.ink, Modifier.size(20.dp), stroke = 2.4f); Text(if (read) "Read, tap to undo" else "Mark $what as read", color = if (read) tones.bg else tones.ink, style = Type.label)
+    }
+
+/** What a list shows: 0 what is still to read, 1 what is read, 2 both. */
+@Composable
+fun ReadSwitch(show: Int, unread: Int, read: Int, modifier: Modifier = Modifier, onPick: (Int) -> Unit) =
+    Row(modifier.fillMaxWidth().clip(CircleShape).background(tones.surface).padding(4.dp).selectableGroup()) {
+        listOf("To read $unread", "Read $read", "All").forEachIndexed { i, t ->
+            Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(CircleShape).background(if (show == i) tones.ink else tones.surface).selectable(show == i, role = Role.RadioButton) { onPick(i) }, Alignment.Center) { Text(t, color = if (show == i) tones.bg else tones.ink, style = Type.label, maxLines = 1) }
+        }
+    }
+fun shows(show: Int, read: Boolean) = show == 2 || read == (show == 1)
+fun nothing(show: Int) = if (show == 1) "Nothing is marked as read here yet." else "You have read everything here."

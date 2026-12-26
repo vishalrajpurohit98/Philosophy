@@ -51,6 +51,8 @@ Then add these under **Settings > Secrets and variables > Actions**. Never commi
 
 The Android app has three screens: Today, Learn (journey, stories, facts, big questions and all cards) and You (the tree and saved cards). A card shows its short meaning first; “Go deeper” opens the rest.
 
+**Read and to read:** Every card, story and fact has a “Mark as read” button. Opening one does not mark it. The lists show what is still to read, what is read, or both.
+
 **In the app only:** Hinglish text, a daily reminder, a home screen widget, sharing a card as a picture, a reading view and text size. The short Hinglish text is in `content/hinglish.mjs`.
 
 **Longer explanations, full stories and facts** are in `content/deep.mjs`, `content/deep-hinglish.mjs` and `content/facts.mjs`. Short facts are one line each in `content/more-facts.txt`; keep their numbers. Run `node scripts/export.mjs` after a change; it updates the app and the website.

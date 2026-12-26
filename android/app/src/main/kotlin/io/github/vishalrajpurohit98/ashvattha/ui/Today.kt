@@ -56,7 +56,7 @@ import kotlin.random.Random
 fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
     var mood by rememberSaveable { mutableStateOf<String?>(null) }
     var deal by rememberSaveable { mutableStateOf(Random.nextInt()) }
-    val hand = remember(mood, deal, m.content) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).take(6) }
+    val hand = remember(mood, deal, m.content) { m.content.cards.filter { mood == null || mood in it.moods }.shuffled(Random(deal)).sortedBy { it.id in p.read }.take(6) }
     val c = m.daily
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TopLine("Ashvattha") { go("settings") }
@@ -64,6 +64,7 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
         Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().growing(c.id) { go("card/${c.id}") }.clip(RoundedCornerShape(32.dp)).landscape(c.art).heightIn(min = 420.dp)) {
             Row(Modifier.padding(18.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                 Text("Today’s card", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
+                if (c.id in p.read) Text("Read", Modifier.clip(CircleShape).background(hex(c.art.deep).copy(alpha = .55f)).padding(14.dp, 8.dp), Color.White, style = Type.label)
             }
             Column(Modifier.align(Alignment.BottomStart).padding(22.dp)) {
                 Text(c.title, color = Color.White, style = Type.display)
@@ -98,7 +99,7 @@ fun FlipCard(c: Card, m: AppModel, read: Boolean, current: Boolean, modifier: Mo
     val turn by animateFloatAsState(if (back) 180f else 0f, spring(dampingRatio = .72f, stiffness = Spring.StiffnessLow), label = "turn")
     val buzz = LocalHapticFeedback.current
     LaunchedEffect(current) { if (!current) back = false }
-    Box(modifier.press(if (back) "Turn back" else "Turn over") { back = !back; buzz.performHapticFeedback(HapticFeedbackType.LongPress); if (back && open != null) m.markRead(c) }
+    Box(modifier.press(if (back) "Turn back" else "Turn over") { back = !back; buzz.performHapticFeedback(HapticFeedbackType.LongPress) }
         .aspectRatio(5 / 7f).graphicsLayer { rotationY = turn; cameraDistance = 14 * density; shape = Round; clip = true }) {
         if (turn < 90f) Box(Modifier.fillMaxSize().landscape(c.art)) { CardFace(c, m.content, read, c.title, Type.title, 20.dp) }
         else Column(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.background(Brush.verticalGradient(listOf(hex(c.art.ink[2]), hex(c.art.deep)))).padding(20.dp)) {

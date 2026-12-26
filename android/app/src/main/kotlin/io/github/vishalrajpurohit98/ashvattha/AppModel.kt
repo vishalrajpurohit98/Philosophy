@@ -61,6 +61,12 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
         val p = progress.value
         if (c.place !in p.lit && readIn(p, c.place) == 5) { store.update { it.copy(lit = it.lit + c.place) }; party = Party(c.place) }
     }
+    /** Nothing counts as read until the reader says so. */
+    fun toggleRead(c: Card) { if (c.id in progress.value.read) { store.update { it.copy(read = it.read - c.id) }; said(false) { markRead(c) } } else { markRead(c); said(true) { store.update { it.copy(read = it.read - c.id) } } } }
+    fun toggleStory(id: String) = flip(id in progress.value.stories) { on -> store.update { it.copy(stories = if (on) it.stories + id else it.stories - id) } }
+    fun toggleSeen(id: String) = flip(id in progress.value.seen) { on -> store.update { it.copy(seen = if (on) it.seen + id else it.seen - id) } }
+    private fun flip(was: Boolean, set: (Boolean) -> Unit) { set(!was); said(!was) { set(was) } }
+    private fun said(read: Boolean, undo: () -> Unit) = say(if (read) "Marked as read" else "Moved back to To read", undo)
     fun toggleSaved(c: Card) { val was = c.id in progress.value.fav; store.update { it.copy(fav = if (was) it.fav - c.id else it.fav + c.id) }; say(if (was) "Removed from saved" else "Saved") }
     fun toggleFact(id: String) { val was = id in progress.value.facts; store.update { it.copy(facts = if (was) it.facts - id else it.facts + id) }; say(if (was) "Removed from saved" else "Saved") }
     fun practised(c: Card) { if (progress.value.doneToday(c.id)) return; store.update { it.copy(done = it.done + Done(c.id, System.currentTimeMillis())) }; party = Party(null); say("A new leaf has grown") }

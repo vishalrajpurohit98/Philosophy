@@ -106,7 +106,7 @@ fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit,
     val all = m.content.cards
     val state = rememberPagerState(m.content.card(id)?.index ?: 0) { all.size }
     val card = all[state.currentPage]
-    LaunchedEffect(state.settledPage) { m.hush(); m.markRead(all[state.settledPage]); shown(all[state.settledPage].id) }
+    LaunchedEffect(state.settledPage) { m.hush(); shown(all[state.settledPage].id) }
     // The Ask button leaves while the reader moves down the text, and returns on the way up.
     var asking by remember { mutableStateOf(true) }
     LaunchedEffect(state.currentPage) { asking = true }
@@ -124,6 +124,7 @@ fun CardScreen(m: AppModel, p: Progress, id: String, tab: Int, back: () -> Unit,
         Row(Modifier.fillMaxWidth().background(bar).statusBarsPadding().padding(16.dp, 10.dp), Arrangement.spacedBy(8.dp)) {
             RoundButton(Icons.BACK, "Back", back = glass, ink = line, onClick = back)
             Spacer(Modifier.weight(1f))
+            RoundButton(Icons.CHECK, if (card.id in p.read) "Mark as not read" else "Mark as read", on = card.id in p.read, back = glass, ink = line) { m.toggleRead(card) }
             RoundButton(Icons.HEART, if (card.id in p.fav) "Remove from saved" else "Save this card", on = card.id in p.fav, back = glass, ink = line) { m.toggleSaved(card) }
             Box {
                 var more by remember { mutableStateOf(false) }
@@ -218,6 +219,7 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
                             Heading("Other ways to see it", Modifier.padding(top = 14.dp), Type.heading)
                             c.views.forEach { (who, what) -> Panel(who, what) }
                             } }
+                            ReadButton("this card", c.id in p.read) { m.toggleRead(c) }
                             // The tabs may be far up by now.
                             MainButton("Next: the story", Modifier.fillMaxWidth()) { tab = 1; scope.launch { scroll.animateScrollTo(edge.toInt()) } }
                         }
@@ -229,6 +231,7 @@ private fun CardPage(m: AppModel, p: Progress, c: Card, first: Int, go: (String)
                                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { Paragraphs(if (long) c.depth.full else c.story.text) }
                             }
                             MainButton(if (full) "Show the short version" else "Read the full story", Modifier.padding(top = 4.dp)) { full = !full }
+                            ReadButton("this story", c.id in p.stories) { m.toggleStory(c.id) }
                             Text(c.story.from, color = tones.soft, style = Type.small)
                             if (c.story.tale >= 0) QuietButton("See this story in pictures") { go("tale/${c.story.tale}") }
                         }

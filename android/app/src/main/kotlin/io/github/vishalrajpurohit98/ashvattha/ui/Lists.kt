@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
@@ -47,12 +48,16 @@ import io.github.vishalrajpurohit98.ashvattha.Progress
 import java.text.Normalizer
 
 @Composable
-fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) = LazyColumn(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(bottom = 60.dp)) {
+fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) {
+    var show by rememberSaveable { mutableIntStateOf(2) }
+    LazyColumn(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding(), contentPadding = PaddingValues(bottom = 60.dp)) {
     item { BackLine("Journey", back) }
     item { Text("Eight places, five cards each. A place lights up when you have read all its cards.", Modifier.padding(horizontal = 20.dp), tones.soft, style = Type.body) }
+    item { ReadSwitch(show, m.content.cards.count { it.id !in p.read }, p.read.size, Modifier.padding(20.dp, 14.dp, 20.dp, 0.dp)) { show = it } }
     itemsIndexed(m.content.places, key = { _, x -> x.name }) { i, place ->
         val cards = remember(i, m.content) { m.content.inPlace(i) }
-        val n = cards.count { it.id in p.read }
+        val n = cards.count { it.id in p.read }; val some = cards.filter { shows(show, it.id in p.read) }
+        if (some.isNotEmpty())
         Column(Modifier.padding(top = 22.dp)) {
             Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Round).landscape(m.content.face(i).art, low = true).heightIn(min = 170.dp), Alignment.BottomStart) {
                 Column(Modifier.padding(20.dp), Arrangement.spacedBy(6.dp)) {
@@ -63,10 +68,11 @@ fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) = 
                 }
             }
             LazyRow(Modifier.padding(top = 12.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(cards, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier.width(136.dp), style = Type.heading.copy(fontSize = Type.body.fontSize, lineHeight = Type.small.lineHeight)) { go("card/${c.id}") } }
+                items(some, key = { it.id }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier.width(136.dp), style = Type.heading.copy(fontSize = Type.body.fontSize, lineHeight = Type.small.lineHeight)) { go("card/${c.id}") } }
             }
         }
     }
+}
 }
 
 private val marks = Regex("[\\u0300-\\u036f]")
@@ -86,7 +92,10 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     var filter by rememberSaveable { mutableStateOf("All") }
     val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.depth.simple, c.depth.words.toString(), c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
     val word = plain(find.trim())
-    val found = remember(word, filter, m.content) { index.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
+    var show by rememberSaveable { mutableIntStateOf(0) }
+    val group = remember(word, filter, m.content) { index.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
+    // A search looks through everything, read or not.
+    val found = if (word.isEmpty()) group.filter { shows(show, it.id in p.read) } else group
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         val whole: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
         item(span = whole) { Bleed { TopLine("Learn") { go("settings") } } }
@@ -97,18 +106,19 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
             Column(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
                     Tile(Icons.JOURNEY, "Journey", "${p.read.size} of ${m.content.cards.size} cards read", Modifier.weight(1f)) { go("journey/0") }
-                    Tile(Icons.READ, "Stories", "One for every card", Modifier.weight(1f)) { go("stories/0") }
+                    Tile(Icons.READ, "Stories", "${p.stories.size} of ${m.content.cards.size + m.content.tales.size} read", Modifier.weight(1f)) { go("stories/0") }
                 }
                 Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-                    Tile(Icons.BULB, "Facts", "${m.content.facts.size} to read and share", Modifier.weight(1f)) { go("facts/-1") }
+                    Tile(Icons.BULB, "Facts", "${p.seen.size} of ${m.content.facts.size} read", Modifier.weight(1f)) { go("facts/-1") }
                     Tile(Icons.CHAT, "Big questions", "Five thinkers answer", Modifier.weight(1f)) { go("questions/0") }
                 }
                 Heading("All cards", Modifier.padding(top = 10.dp))
             }
         }
         item(span = whole) { Bleed { Pills(listOf("All", "Gita", "Upanishads", "Ashtavakra", "Lao Tzu", "World"), filter) { filter = it } } }
+        if (word.isEmpty()) item(span = whole) { val n = group.count { it.id in p.read }; ReadSwitch(show, group.size - n, n) { show = it } }
         items(found, key = { it.id }, contentType = { "card" }) { c -> WisdomCard(c, m.content, c.id in p.read, Modifier) { go("card/${c.id}") } }
-        if (found.isEmpty()) item(span = whole) { Text("No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
+        if (found.isEmpty()) item(span = whole) { Text(if (word.isEmpty()) nothing(show) else "No card matches. Try a simpler word, such as “mind” or “duty”.", Modifier.padding(vertical = 32.dp), tones.ink, style = Type.body) }
     }
 }
 

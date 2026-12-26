@@ -65,30 +65,34 @@ fun FactsScreen(m: AppModel, p: Progress, start: String, back: () -> Unit, go: (
     val names = listOf("All") + m.content.topics.map { it.name } + "Saved"
     var pick by rememberSaveable { mutableIntStateOf(start.toIntOrNull()?.plus(1) ?: 0) }
     var find by rememberSaveable { mutableStateOf("") }
-    val word = plain(find.trim())
+    // One chosen fact, a search and, at first, the saved ones show everything, read or not.
+    var topics by rememberSaveable { mutableIntStateOf(if (start.startsWith("f")) 2 else 0) }; var kept by rememberSaveable { mutableIntStateOf(2) }; val show = if (pick == names.lastIndex) kept else topics
+    val word = plain(find.trim()); val whole = word.isNotEmpty()
     val index = remember(m.content) { m.content.facts.map { it to plain("${it.question} ${it.answer} ${it.why}") } }
     // A fact that is removed from the saved ones stays until the reader leaves the list.
-    val list = remember(pick, word, m.content) { index.filter { (f, t) -> (pick == 0 || (if (pick == names.lastIndex) f.id in p.facts else f.topic == pick - 1)) && word in t }.map { it.first } }
+    val group = remember(pick, word, m.content) { index.filter { (f, t) -> (pick == 0 || (if (pick == names.lastIndex) f.id in p.facts else f.topic == pick - 1)) && word in t }.map { it.first } }
+    val list = if (whole) group else group.filter { shows(show, it.id in p.seen) }
     val state = rememberLazyListState(if (pick == 0) list.indexOfFirst { it.id == start }.coerceAtLeast(0) else 0)
     // A new choice starts at the top, but coming back from a card does not.
-    var shown by rememberSaveable { mutableStateOf("$pick $word") }
-    LaunchedEffect(pick, word) { if (shown != "$pick $word") { shown = "$pick $word"; state.scrollToItem(0) } }
+    var shown by rememberSaveable { mutableStateOf("$pick $word $show") }
+    LaunchedEffect(pick, word, show) { if (shown != "$pick $word $show") { shown = "$pick $word $show"; state.scrollToItem(0) } }
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding()) {
         BackLine("Facts", back)
         SearchField(find, "Search ${m.content.facts.size} facts", Modifier.padding(20.dp, 6.dp, 20.dp, 0.dp)) { find = it }
         Pills(names, names[pick], Modifier.padding(vertical = 8.dp)) { pick = names.indexOf(it) }
-        if (list.isEmpty()) Text(if (word.isEmpty()) "Nothing saved yet. Tap the heart on a fact to keep it here." else "No fact has this word. Try a shorter one, or choose All.", Modifier.padding(20.dp, 32.dp), tones.ink, style = Type.body)
+        if (!whole && group.isNotEmpty()) { val n = group.count { it.id in p.seen }; ReadSwitch(show, group.size - n, n, Modifier.padding(20.dp, 0.dp, 20.dp, 8.dp)) { if (pick == names.lastIndex) kept = it else topics = it } }
+        if (list.isEmpty()) Text(if (!whole && group.isNotEmpty()) nothing(show) else if (word.isEmpty()) "Nothing saved yet. Tap the heart on a fact to keep it here." else "No fact has this word. Try a shorter one, or choose All.", Modifier.padding(20.dp, 32.dp), tones.ink, style = Type.body)
         else LazyColumn(Modifier.weight(1f), state, PaddingValues(20.dp, 4.dp, 20.dp, 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(list, key = { it.id }) { f -> FactRow(m, f, f.id in p.facts, go) }
+            items(list, key = { it.id }) { f -> FactRow(m, f, f.id in p.facts, f.id in p.seen, Modifier.animateItem(), go) }
         }
     }
 }
 
 @Composable
-private fun FactRow(m: AppModel, f: Fact, saved: Boolean, go: (String) -> Unit) {
+private fun FactRow(m: AppModel, f: Fact, saved: Boolean, read: Boolean, modifier: Modifier, go: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope(); val context = LocalContext.current; val more = f.why.isNotEmpty()
-    Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).then(if (more) Modifier.clickable(onClickLabel = if (open) "Show less" else "Read more") { open = !open } else Modifier).padding(18.dp, 16.dp, 10.dp, 8.dp)) {
+    Column(modifier.fillMaxWidth().clip(Round).background(tones.surface).then(if (more) Modifier.clickable(onClickLabel = if (open) "Show less" else "Read more") { open = !open } else Modifier).padding(18.dp, 16.dp, 10.dp, 8.dp)) {
         Text(f.question, Modifier.padding(end = 8.dp), tones.ink, style = Type.heading)
         Text(f.answer, Modifier.padding(top = 4.dp, end = 8.dp), tones.ink, style = Type.body)
         AnimatedVisibility(open) {
@@ -100,7 +104,8 @@ private fun FactRow(m: AppModel, f: Fact, saved: Boolean, go: (String) -> Unit) 
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).clip(Round).background(hex(INKS[f.topic].first)))
-            Text(m.content.topics[f.topic].name + if (more && !open) ", tap to read more" else "", Modifier.weight(1f).padding(start = 8.dp), tones.soft, style = Type.small)
+            Text(m.content.topics[f.topic].name + if (more && !open) ", tap for more" else "", Modifier.weight(1f).padding(start = 8.dp), tones.soft, style = Type.small)
+            RoundButton(if (read) Icons.CHECK else Icons.MARK, if (read) "Mark as not read" else "Mark as read", on = read, back = Color.Transparent) { m.toggleSeen(f.id) }
             RoundButton(Icons.SHARE, "Share as a picture", back = Color.Transparent) {
                 scope.launch {
                     val (from, to) = INKS[f.topic].let { hex(it.first).toArgb() to hex(it.second).toArgb() }

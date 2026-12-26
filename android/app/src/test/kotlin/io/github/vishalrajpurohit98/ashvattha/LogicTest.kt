@@ -80,4 +80,11 @@ class LogicTest {
         assertThrows(AiError::class.java) { Ai.piece("""data: {"error":{"message":"stopped"}}""", false) }
         assertEquals("Answer", Ai.clean("<think>hmm</think>\nAnswer")); assertEquals("", Ai.clean("<think>still thinking"))
     }
+
+    @Test fun readMarksAreKeptInBackups() {
+        val a = Progress(seen = setOf("f1", "f550"), stories = setOf("t0", "g247")); val known = setOf("g247")
+        val b = Progress.from(a.json(), known); assertEquals(a.seen, b.seen); assertEquals(a.stories, b.stories)
+        assertEquals(setOf("f1", "f550", "f2"), b.merge(Progress(seen = setOf("f2"))).seen)
+        assertEquals(emptySet<String>(), Progress.from(org.json.JSONObject("""{"stories":["t9","nope"],"seen":["x"]}"""), known).stories)
+    }
 }
