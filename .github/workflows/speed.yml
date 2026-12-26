@@ -1,0 +1,17 @@
+name: Speed
+on: { push: { branches: [speed-test] } }
+permissions: { contents: read, actions: read }
+jobs:
+  speed:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          gh run download 51983453590 -n ashvattha-apk -D old -R "$GITHUB_REPOSITORY"
+          for _ in $(seq 40); do gh run download 51991234850 -n ashvattha-apk -D new -R "$GITHUB_REPOSITORY" && break || sleep 20; done
+          ls old new
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with: { api-level: 35, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash speed.sh }
