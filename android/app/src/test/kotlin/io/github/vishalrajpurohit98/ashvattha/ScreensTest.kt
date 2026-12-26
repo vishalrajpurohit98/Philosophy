@@ -33,6 +33,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -124,6 +125,20 @@ class ScreensTest {
             ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(card)); ui.onAllNodes(hasClickAction() and hasText(card)).onFirst().performClick(); ui.waitForIdle(); shot("46-$group-card"); tap("Story"); shot("47-$group-story"); back()
         }
         tap("Today"); ui.waitForIdle(); text("Ashvattha").performScrollTo(); icon("Settings").performClick(); ui.waitForIdle(); tap("Hinglish"); back(); ui.waitForIdle(); text("Fact of the day").performScrollTo().performClick(); ui.waitForIdle(); topic("Shareer"); text("Kiske shareer mein").there(); text("Bachche ke. Lagbhag 300").there(); shot("48-hinglish-fact")
+    }
+
+    @Test fun markAsRead() {
+        val m = ViewModelProvider(ui.activity)[AppModel::class.java]; fun grid(t: String) = ui.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(t))
+        tap("Learn"); ui.waitForIdle(); grid("To read 40"); shot("50-to-read"); val c = m.content.cards.first()
+        grid(c.title); ui.onAllNodes(hasClickAction() and hasText(c.title)).onFirst().performClick(); ui.waitForIdle(); assertEquals("opening is not reading", emptySet<String>(), m.progress.value.read)
+        press("Mark this card as read"); shot("51-marked"); assertEquals(setOf(c.id), m.progress.value.read); icon("Mark as not read").there()
+        press("Read, tap to undo"); assertEquals(emptySet<String>(), m.progress.value.read); icon("Mark as read").performClick(); assertEquals(setOf(c.id), m.progress.value.read)
+        tap("Story"); press("Mark this story as read"); assertEquals(setOf(c.id), m.progress.value.stories); back()
+        grid("To read 39"); ui.onAllNodes(hasClickAction() and hasText(c.title)).assertCountEquals(0); press("Read 1"); ui.onAllNodes(hasClickAction() and hasText(c.title)).onFirst().there(); shot("52-read"); press("To read 39")
+        grid("Stories"); tap("Stories"); ui.waitForIdle(); text("To read 42").there(); tap("Read 1"); text(c.story.title).there(); shot("53-stories-read"); back()
+        grid("Facts"); tap("Facts"); ui.waitForIdle(); text("To read 550").there(); ui.onAllNodesWithContentDescription("Mark as read").onFirst().performClick(); ui.waitForIdle(); text("To read 549").there(); shot("54-facts-marked")
+        assertEquals(1, m.progress.value.seen.size); tap("Undo"); ui.waitForIdle(); text("To read 550").there(); tap("Read 0"); text("Nothing is marked as read here yet.").there(); back()
+        grid("Journey"); tap("Journey"); ui.waitForIdle(); press("Read 1"); shot("55-journey-read"); text(c.title).there(); back()
     }
 
     @Test fun lightingAPlace() {

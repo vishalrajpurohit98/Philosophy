@@ -137,7 +137,7 @@ fun App(m: AppModel) {
                         "journey" -> Journey(m, p, back, go)
                         "stories" -> Stories(m, p, back, go)
                         "questions" -> Questions(m, back, go)
-                        "tale" -> TaleScreen(m, a[1].toInt(), back) { back(); go("card/$it") }
+                        "tale" -> TaleScreen(m, p, a[1].toInt(), back) { back(); go("card/$it") }
                         else -> SettingsScreen(m, p, a.getOrNull(1) == "ai", back)
                     }
                 }

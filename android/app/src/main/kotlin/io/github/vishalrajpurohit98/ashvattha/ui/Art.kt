@@ -90,6 +90,7 @@ object Icons {
     const val BACK = "M15 5l-7 7 7 7"
     const val LISTEN = "M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"
     const val HEART = "M12 20C2 13 3 5 8 5c2 0 3 1 4 3 1-2 2-3 4-3 5 0 6 8-4 15Z"
+    const val MARK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12.4l2.8 2.8 5.2-6"
     const val CHECK = "M5 13l4 4L19 7"
     const val CLOSE = "M6 6l12 12M18 6L6 18"
     const val SEND = "M12 20V5M5 11l7-7 7 7"

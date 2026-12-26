@@ -40,15 +40,16 @@ tap Learn; sees 'Search a word'; shot cards
 read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')"
 adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H * 2 / 5)) 600; sleep 2
 tap 'Act, then let go'; sees 'Your claim is on the action alone'; shot card
+tap 'Mark as read'; sees 'Mark as not read'; shot marked
 tap Story; sees 'The eye of the bird'; shot story
 tap More; sees 'Share as a picture'; tap 'Share as a picture'; sleep 4; shot share; adb shell input keyevent BACK; sleep 1
 sees 'The eye of the bird'; tap More; sees 'Reading view'; tap 'Reading view'; sleep 2; shot reading; adb shell input keyevent BACK
 sees 'The eye of the bird'
-adb shell input keyevent BACK; sees 'Act, then let go'
+adb shell input keyevent BACK; sees 'To read 39'; tap 'Read 1'; sees 'Act, then let go'; shot read; tap 'To read 39'; sleep 1
 for _ in 1 2 3 4 5 6; do adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 200; done
 for _ in 1 2 3 4 5 6 7 8; do adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 200; done
 sees 'Big questions'; shot learn; tap Journey; sees 'of 5 read'; shot journey; adb shell input keyevent BACK; sees 'Big questions'
-tap Facts; sees 'Spread-out learning'; shot facts; tap Body; sees 'Who has more bones'; shot body; tap 'Share as a picture'; sleep 6; shot factshare; adb shell input keyevent BACK; sees 'Who has more bones'; adb shell input keyevent BACK; sees 'Big questions'
+tap Facts; sees 'Spread-out learning'; shot facts; tap 'Mark as read'; sees 'To read 549'; tap Body; sees 'Who has more bones'; shot body; tap 'Share as a picture'; sleep 6; shot factshare; adb shell input keyevent BACK; sees 'Who has more bones'; adb shell input keyevent BACK; sees 'Big questions'
 tap You; sees 'No leaves yet'; shot tree
 adb shell input keyevent BACK; sees 'Today’s card'
 # Android may close an app in the background. What was read must still be there.

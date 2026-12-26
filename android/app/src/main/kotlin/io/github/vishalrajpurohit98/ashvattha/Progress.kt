@@ -22,6 +22,8 @@ import java.util.concurrent.Executors
 @Immutable
 data class Progress(
     val read: Set<String> = emptySet(), val fav: Set<String> = emptySet(), val facts: Set<String> = emptySet(),
+    /** Facts and stories that are marked as read. A story has the id of its card, or t0 to t2 for the picture stories. */
+    val seen: Set<String> = emptySet(), val stories: Set<String> = emptySet(),
     val notes: List<Note> = emptyList(), val done: List<Done> = emptyList(),
     val lit: Set<Int> = emptySet(), val draft: Map<String, String> = emptyMap(),
     val chat: Map<String, List<Msg>> = emptyMap(), val backup: Long = 0, val saved: Long = 0,
@@ -30,18 +32,18 @@ data class Progress(
     fun doneToday(card: String) = done.any { it.card == card && day(it.at) == LocalDate.now() }
 
     fun merge(o: Progress) = copy(
-        read = read + o.read, fav = fav + o.fav, facts = facts + o.facts, lit = lit + o.lit,
+        read = read + o.read, fav = fav + o.fav, facts = facts + o.facts, seen = seen + o.seen, stories = stories + o.stories, lit = lit + o.lit,
         notes = (notes + o.notes).distinct(), done = (done + o.done).distinct(), draft = o.draft + draft,
         chat = (chat.keys + o.chat.keys).associateWith { k -> maxOf(chat[k].orEmpty(), o.chat[k].orEmpty(), compareBy { it.size }) },
     )
 
     fun summary(): String {
         fun n(c: Int, w: String) = "$c $w${if (c == 1) "" else "s"}"
-        return listOf(n(read.size, "card") + " read", "${fav.size + facts.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
+        return listOf(n(read.size, "card") + " read", n(stories.size, "story").replace("storys", "stories") + " read", n(seen.size, "fact") + " read", "${fav.size + facts.size} saved", n(notes.size, "reflection"), n(done.size, "practice"), n(chat.count { it.value.isNotEmpty() }, "chat")).joinToString(", ")
     }
 
     fun json(): JSONObject = JSONObject()
-        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList())).put("facts", JSONArray(facts.toList()))
+        .put("read", JSONArray(read.toList())).put("fav", JSONArray(fav.toList())).put("lit", JSONArray(lit.toList())).put("facts", JSONArray(facts.toList())).put("seen", JSONArray(seen.toList())).put("stories", JSONArray(stories.toList()))
         .put("notes", JSONArray(notes.map { JSONObject().put("card", it.card).put("t", it.at).put("text", it.text) }))
         .put("done", JSONArray(done.map { JSONObject().put("card", it.card).put("t", it.at) }))
         .put("draft", JSONObject(draft)).put("backup", backup).put("saved", saved)
@@ -55,12 +57,13 @@ data class Progress(
             if (o == null) return Progress()
             fun list(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.opt(it) } }.orEmpty()
             fun ids(k: String) = list(k).filterIsInstance<String>().filter { it in known }.toSet()
+            fun factIds(k: String) = list(k).filterIsInstance<String>().filter { it.matches(Regex("f\\d{1,3}")) }.toSet()
             fun entries(k: String) = list(k).filterIsInstance<JSONObject>().filter { it.optString("card") in known && it.optLong("t") > 0 }
             fun <T> map(k: String, f: (JSONObject, String) -> T?) = o.optJSONObject(k)?.let { m ->
                 m.keys().asSequence().filter { it in known }.mapNotNull { id -> f(m, id)?.let { id to it } }.toMap()
             }.orEmpty()
             return Progress(
-                ids("read"), ids("fav"), list("facts").filterIsInstance<String>().filter { it.matches(Regex("f\\d{1,3}")) }.toSet(),
+                ids("read"), ids("fav"), factIds("facts"), factIds("seen"), list("stories").filterIsInstance<String>().filter { it in known || it.matches(Regex("t[0-2]")) }.toSet(),
                 entries("notes").map { Note(it.getString("card"), it.optString("text").take(4000), it.getLong("t")) },
                 entries("done").map { Done(it.getString("card"), it.getLong("t")) },
                 list("lit").mapNotNull { (it as? Number)?.toInt() }.filter { it in 0..7 }.toSet(),
