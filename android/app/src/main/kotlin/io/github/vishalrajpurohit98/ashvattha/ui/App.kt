@@ -71,9 +71,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.vishalrajpurohit98.ashvattha.AppModel
 import kotlinx.coroutines.flow.collectLatest
 
-private val TABS = listOf("Today" to Icons.TODAY, "Journey" to Icons.JOURNEY, "Explore" to Icons.EXPLORE, "Cards" to Icons.CARDS, "Tree" to Icons.TREE)
+private val TABS = listOf("Today" to Icons.TODAY, "Learn" to Icons.CARDS, "You" to Icons.TREE)
 
-/** Five main screens, with cards, stories, chats and settings opening on top of them. */
+/** Three main screens, with cards, stories, chats and settings opening on top of them. */
 @Composable
 fun App(m: AppModel) {
     val p by m.progress.collectAsStateWithLifecycle()
@@ -98,7 +98,7 @@ fun App(m: AppModel) {
         Column(if (open.isEmpty() && m.welcomed) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics { }) {
             AnimatedContent(tab, Modifier.weight(1f).statusBarsPadding(), { fadeIn(tween(220)) togetherWith fadeOut(tween(90)) }, label = "tab") { t ->
                 kept.SaveableStateProvider("tab$t") {
-                    when (t) { 0 -> Today(m, p, go) { tab = it }; 1 -> Journey(m, p, go); 2 -> Explore(m, go); 3 -> Library(m, p, go); else -> Tree(m, p, go) }
+                    when (t) { 0 -> Today(m, p, go); 1 -> Library(m, p, go); else -> Tree(m, p, go) }
                 }
             }
             NavigationBar(containerColor = tones.surface) {
@@ -125,8 +125,11 @@ fun App(m: AppModel) {
                         "chat" -> m.content.card(a[1])?.let { ChatScreen(m, p, it, back, go) }
                         "read" -> m.content.card(a[1])?.let { ReadScreen(m, it, back) }
                         "facts" -> FactsScreen(m, p, a[1], back, go)
+                        "journey" -> Journey(m, p, back, go)
+                        "stories" -> Stories(m, p, back, go)
+                        "questions" -> Questions(m, back, go)
                         "tale" -> TaleScreen(m, a[1].toInt(), back) { back(); go("card/$it") }
-                        else -> SettingsScreen(m, p, back)
+                        else -> SettingsScreen(m, p, a.getOrNull(1) == "ai", back)
                     }
                 }
             }
@@ -135,7 +138,7 @@ fun App(m: AppModel) {
             Snackbar(d, Modifier.padding(horizontal = 8.dp), shape = RoundedCornerShape(20.dp), containerColor = tones.ink, contentColor = tones.bg, actionColor = if (tones.dark) hex("#C92F4F") else hex("#FF8E9E"))
         }
         m.party?.let { key(it) { Celebration(m, it) { if (m.party === it) m.party = null } } }
-        AnimatedVisibility(!m.welcomed, enter = EnterTransition.None, exit = fadeOut(tween(350)) + scaleOut(tween(350), 1.06f)) { Welcome(m) { tab = it; m.finishWelcome() } }
+        AnimatedVisibility(!m.welcomed, enter = EnterTransition.None, exit = fadeOut(tween(350)) + scaleOut(tween(350), 1.06f)) { Welcome(m) { m.finishWelcome(); if (it.isNotEmpty()) go(it) } }
     } }
     BackHandler(tab != 0 && open.isEmpty()) { tab = 0 }
     BackHandler(open.isNotEmpty(), back)

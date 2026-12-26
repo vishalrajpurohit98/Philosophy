@@ -49,6 +49,8 @@ Then add these under **Settings > Secrets and variables > Actions**. Never commi
 
 **Public release:** with the key in place, push a tag such as `v1.0`. The workflow adds the APK to a GitHub release.
 
+The Android app has three screens: Today, Learn (journey, stories, facts, big questions and all cards) and You (the tree and saved cards). A card shows its short meaning first; “Go deeper” opens the rest.
+
 **In the app only:** Hinglish text, a daily reminder, a home screen widget, sharing a card as a picture, a reading view and text size. The short Hinglish text is in `content/hinglish.mjs`.
 
 **Longer explanations, full stories and facts** are in `content/deep.mjs`, `content/deep-hinglish.mjs` and `content/facts.mjs`. Run `node scripts/export.mjs` after a change; it updates the app and the website.

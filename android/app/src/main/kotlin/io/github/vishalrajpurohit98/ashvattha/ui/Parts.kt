@@ -135,9 +135,19 @@ fun Bar(part: Float, modifier: Modifier = Modifier, back: Color = tones.line, fi
 
 /** The top of each main screen. */
 @Composable
-fun TopLine(title: String, droneOn: Boolean, onDrone: () -> Unit, onSettings: () -> Unit) =
+fun TopLine(title: String, onSettings: () -> Unit) =
     Row(Modifier.fillMaxWidth().padding(20.dp, 12.dp, 20.dp, 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Heading(title, Modifier.weight(1f), Type.display)
-        RoundButton(Icons.MUSIC, if (droneOn) "Stop the tanpura" else "Play a soft tanpura", on = droneOn, onClick = onDrone)
         RoundButton(Icons.SETTINGS, "Settings", onClick = onSettings)
+    }
+
+/** The top of a screen that was opened from another one. */
+@Composable
+fun BackLine(title: String, back: () -> Unit) =
+    Row(Modifier.fillMaxWidth().padding(20.dp, 12.dp, 20.dp, 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading(title, Modifier.weight(1f)) }
+
+@Composable
+fun Tile(icon: String, title: String, text: String, modifier: Modifier, onClick: () -> Unit) =
+    Column(modifier.fillMaxHeight().press(onClick = onClick).clip(Round).background(tones.surface).padding(16.dp), Arrangement.spacedBy(2.dp)) {
+        Glyph(icon, tones.accent, Modifier.size(26.dp)); Heading(title, Modifier.padding(top = 6.dp), Type.heading); Text(text, color = tones.soft, style = Type.small)
     }

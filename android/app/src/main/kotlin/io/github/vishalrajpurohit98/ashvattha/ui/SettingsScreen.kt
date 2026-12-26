@@ -87,13 +87,21 @@ private fun java.io.InputStream.readNBytesCompat(max: Int): String {
     while (true) { val n = read(part); if (n < 0) return out.toString("UTF-8"); out.write(part, 0, n); if (out.size() > max) throw IOException() }
 }
 
+/** With a [note], the section starts closed and shows only the note. */
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(20.dp), Arrangement.spacedBy(12.dp)) { Heading(title); content() }
+private fun Section(title: String, note: String? = null, content: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(note == null) }
+    Column(Modifier.fillMaxWidth().clip(Round).background(tones.surface).padding(20.dp), Arrangement.spacedBy(12.dp)) {
+        if (note == null) Heading(title) else Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = if (open) "Close" else "Open") { open = !open }) {
+            Heading(title); if (!open) Text(note, color = tones.soft, style = Type.label)
+        }
+        if (open) content()
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
+fun SettingsScreen(m: AppModel, p: Progress, onlyAi: Boolean, back: () -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val clip = LocalClipboard.current; val links = LocalUriHandler.current
     var found by remember { mutableStateOf<Backup?>(null) }; var message by remember { mutableStateOf("") }; var paste by remember { mutableStateOf("") }
     fun check(t: String) {
@@ -105,8 +113,9 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { from -> if (from != null) scope.launch { val t = read(context, from); if (t == null) { found = null; message = "This file could not be read." } else check(t) } }
 
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp, 12.dp, 20.dp, 28.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading("Settings", style = Type.display) }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading(if (onlyAi) "Connect a model" else "Settings", style = Type.display) }
         Column(Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(16.dp)) {
+            if (!onlyAi) {
             Section("Theme") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ThemeMode.entries.forEach { t -> Choice(t.label, m.theme == t) { m.pickTheme(t) } } } }
             Section("Language") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Choice("English", !m.content.hinglish) { m.pickLanguage(false) }; Choice("Hinglish", m.content.hinglish) { m.pickLanguage(true) } }
@@ -120,7 +129,10 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
             if (remember { DailyWidget.canAdd(context) }) Section("Home screen widget") {
                 Text("Shows today’s card without opening the app.", color = tones.ink, style = Type.body); QuietButton("Add the widget") { DailyWidget.add(context) }
             }
-            Section("Your progress") {
+            Section("Background sound") {
+                Row(Modifier.fillMaxWidth().toggleable(m.droneOn, role = Role.Switch) { m.toggleDrone() }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Text("Play a soft tanpura", Modifier.weight(1f), tones.ink, style = Type.body); Switch(m.droneOn, null) }
+            }
+            Section("Backup", "Last backup: ${if (p.backup == 0L) "never" else date(p.backup)}") {
                 Text("Saved on this phone after every change.", color = tones.ink, style = Type.body)
                 Text(p.summary(), color = tones.soft, style = Type.label)
                 Text("Last backup: ${if (p.backup == 0L) "never" else date(p.backup)}. Uninstalling the app removes your progress, so keep a backup.", color = tones.soft, style = Type.label)
@@ -129,7 +141,7 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
                     QuietButton("Copy as text") { scope.launch { clip.setClipEntry(ClipData.newPlainText("Ashvattha backup", m.backupText()).toClipEntry()); m.backedUp() } }
                 }
             }
-            Section("Restore") {
+            Section("Restore", "Bring back your progress from a backup") {
                 Text("Choose a backup file, or paste the text of a backup. Backups from the website work too.", color = tones.ink, style = Type.body)
                 QuietButton("Choose file") { open.launch(arrayOf("*/*")) }
                 OutlinedTextField(paste, { paste = it; check(it) }, Modifier.fillMaxWidth(), textStyle = Type.small, placeholder = { Text("Paste backup text here", color = tones.soft, style = Type.body) }, maxLines = 4, shape = RoundedCornerShape(20.dp), colors = fieldColors())
@@ -139,7 +151,8 @@ fun SettingsScreen(m: AppModel, p: Progress, back: () -> Unit) {
                     MainButton("Add to my progress") { use(false) }; QuietButton("Replace my progress") { use(true) }
                 } }
             }
-            Section("AI chat") {
+            }
+            Section("AI chat", if (onlyAi) null else "Ask questions with your own free key") {
                 val s = m.ai; var show by remember { mutableStateOf(false) }; var choose by rememberSaveable { mutableStateOf(false) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Provider.entries.forEach { x -> Choice(x.label, s.provider == x) { m.updateAi(s.copy(provider = x)); choose = false } } }
                 Text(s.provider.note, color = tones.soft, style = Type.label)

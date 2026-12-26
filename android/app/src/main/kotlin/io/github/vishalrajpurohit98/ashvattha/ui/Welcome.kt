@@ -92,17 +92,17 @@ fun Celebration(m: AppModel, party: Party, done: () -> Unit) {
     }
 }
 
-private val PURPOSES = listOf(Triple("Calm my mind", "Draw a card for how you feel", 0), Triple("Understand the Gita and Upanishads", "Follow the journey, one place at a time", 1), Triple("Ask big questions", "Hear five thinkers on one question", 2), Triple("Build a daily habit", "One card a day, with a quiet reminder", 0))
+private val PURPOSES = listOf(Triple("Calm my mind", "Draw a card for how you feel", ""), Triple("Understand the Gita and Upanishads", "Follow the journey, one place at a time", "journey/0"), Triple("Ask big questions", "Hear five thinkers on one question", "questions/0"), Triple("Build a daily habit", "One card a day, with a quiet reminder", ""))
 
-/** Three short screens for a new reader. [done] gets the main screen to start on. */
+/** Two short screens for a new reader. [done] gets the screen to start on, or nothing for Today. */
 @Composable
-fun Welcome(m: AppModel, done: (Int) -> Unit) {
-    val state = rememberPagerState { 3 }; val scope = rememberCoroutineScope(); var purpose by rememberSaveable { mutableIntStateOf(-1) }
+fun Welcome(m: AppModel, done: (String) -> Unit) {
+    val state = rememberPagerState { 2 }; val scope = rememberCoroutineScope(); var purpose by rememberSaveable { mutableIntStateOf(-1) }
     val sample = m.content.card("g247")!!
     Column(Modifier.fillMaxSize().background(tones.bg).clickable(null, null) { }.statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(20.dp, 10.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-            repeat(3) { Box(Modifier.width(if (it == state.currentPage) 26.dp else 8.dp).height(8.dp).clip(CircleShape).background(if (it == state.currentPage) tones.accent else tones.line)) }
-            Spacer(Modifier.weight(1f)); Text("Skip", Modifier.clip(CircleShape).clickable(role = Role.Button) { done(0) }.padding(14.dp, 12.dp), tones.soft, style = Type.label)
+            repeat(2) { Box(Modifier.width(if (it == state.currentPage) 26.dp else 8.dp).height(8.dp).clip(CircleShape).background(if (it == state.currentPage) tones.accent else tones.line)) }
+            Spacer(Modifier.weight(1f)); Text("Skip", Modifier.clip(CircleShape).clickable(role = Role.Button) { done("") }.padding(14.dp, 12.dp), tones.soft, style = Type.label)
         }
         HorizontalPager(state, Modifier.weight(1f).widthIn(max = 560.dp)) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp, 12.dp), Arrangement.spacedBy(12.dp)) {
@@ -113,11 +113,6 @@ fun Welcome(m: AppModel, done: (Int) -> Unit) {
                             val on = purpose == i
                             Column(Modifier.fillMaxWidth().clip(Round).background(if (on) tones.ink else tones.surface).selectable(on, role = Role.RadioButton) { purpose = i }.padding(18.dp, 15.dp)) { Text(title, color = if (on) tones.bg else tones.ink, style = Type.strong); Text(text, color = if (on) tones.bg else tones.soft, style = Type.label) }
                         }
-                    }
-                    1 -> {
-                        Heading("Every card has two sides", style = Type.display); Text("Tap this one to turn it over.", color = tones.soft, style = Type.body)
-                        FlipCard(sample, m, false, state.currentPage == 1, Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).width(250.dp), null)
-                        Text("Behind it are a story, a practice for today and a place for your own thoughts.", color = tones.ink, style = Type.body)
                     }
                     else -> {
                         Heading("Make it yours", style = Type.display); Text("You can change all of this later in Settings.", color = tones.soft, style = Type.body)
@@ -131,6 +126,6 @@ fun Welcome(m: AppModel, done: (Int) -> Unit) {
                 }
             }
         }
-        MainButton(if (state.currentPage == 2) "Begin" else "Next", Modifier.padding(20.dp, 12.dp).fillMaxWidth()) { if (state.currentPage == 2) done(PURPOSES.getOrNull(purpose)?.third ?: 0) else scope.launch { state.animateScrollToPage(state.currentPage + 1) } }
+        MainButton(if (state.currentPage == 1) "Begin" else "Next", Modifier.padding(20.dp, 12.dp).fillMaxWidth()) { if (state.currentPage == 1) done(PURPOSES.getOrNull(purpose)?.third ?: "") else scope.launch { state.animateScrollToPage(state.currentPage + 1) } }
     }
 }

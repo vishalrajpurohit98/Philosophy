@@ -98,6 +98,8 @@ object Icons {
     const val CHAT = "M4 5h16v11H10l-5 4v-4H4Z"
     const val SHARE = "M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"
     const val READ = "M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1ZM12 7v13"
+    const val BULB = "M9 18h6M10 21h4M9 15c-3-2-4-4-4-6a7 7 0 0 1 14 0c0 2-1 4-4 6Z"
+    val MORE = ring(12f, 5f, .7f) + ring(12f, 12f, .7f) + ring(12f, 19f, .7f)
     const val NEXT = "M9 5l7 7-7 7"
 }
 

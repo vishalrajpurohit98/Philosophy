@@ -53,13 +53,6 @@ import kotlin.math.absoluteValue
 private val INKS = listOf("#5B4FC9" to "#2C2370", "#C93356" to "#6D1236", "#2B4A94" to "#0D1238", "#1F7A54" to "#0B3A2A", "#B45A14" to "#6B2A12")
 private fun Modifier.topic(t: Int) = background(Brush.linearGradient(INKS[t].let { listOf(hex(it.first), hex(it.second)) }))
 
-@Composable
-fun TopicTile(m: AppModel, i: Int, t: Topic, onClick: () -> Unit) =
-    Box(Modifier.width(148.dp).press(onClick = onClick).clip(Round).topic(i).heightIn(min = 148.dp)) {
-        Glyph(m.content.symbols.getValue(t.symbol), Color.White.copy(alpha = .2f), Modifier.align(Alignment.TopEnd).offset(22.dp, (-14).dp).size(112.dp), 48f, 2f)
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) { Text(t.name, color = Color.White, style = Type.heading); Text("${m.content.facts.count { it.topic == i }} facts", color = Color.White.copy(alpha = .9f), style = Type.small) }
-    }
-
 /** One question on the Today screen. */
 @Composable
 fun FactTile(m: AppModel, f: Fact, modifier: Modifier, onClick: () -> Unit) =
@@ -79,7 +72,7 @@ fun FactsScreen(m: AppModel, p: Progress, start: String, back: () -> Unit, go: (
     // A fact that is removed from the saved ones stays until the reader leaves the list.
     val list = remember(pick, m.content) { m.content.facts.filter { pick == 0 || (if (pick == names.lastIndex) it.id in p.facts else it.topic == pick - 1) } }
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.padding(20.dp, 12.dp, 20.dp, 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { RoundButton(Icons.BACK, "Back", onClick = back); Heading("Facts", Modifier.weight(1f)) }
+        BackLine("Facts", back)
         Pills(names, names[pick], Modifier.padding(vertical = 6.dp)) { pick = names.indexOf(it) }
         if (list.isEmpty()) Text("Nothing saved yet. Tap the heart on a fact to keep it here.", Modifier.padding(20.dp, 32.dp), tones.ink, style = Type.body)
         else key(pick) {
