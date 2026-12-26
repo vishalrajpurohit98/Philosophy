@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -73,6 +74,8 @@ fun Today(m: AppModel, p: Progress, go: (String) -> Unit) {
                 Text("Read today’s card", Modifier.clip(CircleShape).background(Color.White).padding(22.dp, 13.dp), hex(c.art.deep), style = Type.label)
             }
         }
+        LaunchedEffect(Unit) { if (!m.settled) { withFrameNanos { }; withFrameNanos { }; m.settled = true } }
+        if (!m.settled) return@Column Spacer(Modifier.height(900.dp))
         if (!plan.on && m.invited) PlanInvite(m, go)
         Heading("What is on your mind?", Modifier.padding(20.dp, 34.dp, 20.dp, 8.dp))
         Pills(m.content.moods, mood) { mood = if (mood == it) null else it; deal = Random.nextInt() }

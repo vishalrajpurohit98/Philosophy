@@ -39,6 +39,8 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
     // The key is locked by the phone, and unlocking it takes a moment. The first screen does not wait for that.
     var ai by mutableStateOf(AiSettings()); private set
     private var aiChanged = false
+    /** False for the very first frames, which show only the top of Today, so that the app appears sooner. */
+    var settled by mutableStateOf(false)
     /** True once the facts, the long texts and the search lists are in memory. */
     var ready by mutableStateOf(false); private set
     private fun warm() { val c = content; ready = false; viewModelScope.launch { withContext(Dispatchers.Default) { c.warm() }; if (content === c) ready = true } }
