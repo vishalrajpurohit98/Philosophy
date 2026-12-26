@@ -81,11 +81,12 @@ fun App(m: AppModel) {
     // Each open screen is a short text such as "card/g247", so that it survives when Android closes the app.
     val open = rememberSaveable(saver = listSaver<SnapshotStateList<String>, String>({ it.toList() }, { mutableStateListOf<String>().apply { addAll(it) } })) { mutableStateListOf() }
     val kept = rememberSaveableStateHolder(); val bar = remember { SnackbarHostState() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current; val plain = remember { android.provider.Settings.Global.getInt(ctx.contentResolver, "ash_plain", 0) == 1 }
     val origins = remember { Origins() }; var pushed by remember { mutableStateOf(true) }; var showing by remember { mutableStateOf("") }
     val go = { s: String ->
         if (open.lastOrNull() != s) {
             // A card that was tapped grows out of its small picture. One that was opened in another way fades in.
-            val from = origins.next?.takeIf { s.startsWith("card/") && s.split("/")[1] == it.first }?.second
+            val from = if (plain) null else origins.next?.takeIf { s.startsWith("card/") && s.split("/")[1] == it.first }?.second
             if (from == null) origins.of.remove(s) else origins.of[s] = from
             origins.next = null; pushed = true; open.remove(s); open.add(s)
         }
