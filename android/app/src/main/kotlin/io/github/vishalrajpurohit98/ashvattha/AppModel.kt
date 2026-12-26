@@ -1,5 +1,7 @@
 package io.github.vishalrajpurohit98.ashvattha
 
+import kotlin.concurrent.thread
+import java.time.LocalDate
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,12 +36,18 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
     val notices = Channel<Notice>(Channel.CONFLATED)
     val noticeFlow = notices.receiveAsFlow()
     var theme by mutableStateOf(prefs.theme); private set
-    var ai by mutableStateOf(aiStore.load()); private set
+    // The key is locked by the phone, and unlocking it takes a moment. The first screen does not wait for that.
+    var ai by mutableStateOf(AiSettings()); private set
+    private var aiChanged = false
+    /** True once the facts, the long texts and the search lists are in memory. */
+    var ready by mutableStateOf(false); private set
+    private fun warm() { val c = content; ready = false; viewModelScope.launch { withContext(Dispatchers.Default) { c.warm() }; if (content === c) ready = true } }
+    init { warm(); viewModelScope.launch { val s = withContext(Dispatchers.IO) { aiStore.load() }; if (!aiChanged) ai = s } }
     var droneOn by mutableStateOf(false); private set
 
     fun say(text: String, undo: (() -> Unit)? = null) { notices.trySend(Notice(text, undo)) }
     fun pickTheme(t: ThemeMode) { theme = t; prefs.theme = t }
-    fun pickLanguage(hinglish: Boolean) { if (content.hinglish == hinglish) return; prefs.hinglish = hinglish; content = Content.load(app, hinglish); DailyWidget.refresh(app) }
+    fun pickLanguage(hinglish: Boolean) { if (content.hinglish == hinglish) return; prefs.hinglish = hinglish; content = Content.load(app, hinglish); warm(); thread { DailyWidget.refresh(app) } }
     var textSize by mutableStateOf(prefs.textSize); private set
     fun pickTextSize(s: Float) { textSize = s.coerceIn(.85f, 1.5f); prefs.textSize = textSize }
     var welcomed by mutableStateOf(prefs.welcomed || progress.value != Progress()); private set
@@ -55,16 +63,33 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
 
     // progress
     val daily: Card get() = content.daily()
+    var today by mutableStateOf(LocalDate.now().toString()); private set
+    /** The app may stay in memory over midnight. */
+    fun newDay() { today = LocalDate.now().toString() }
+
+    // the plan
+    var invited by mutableStateOf(!prefs.noInvite); private set
+    fun noInvite() { invited = false; prefs.noInvite = true }
+    fun editPlan(f: (Plan) -> Plan) { store.update { it.copy(plan = f(it.plan)) }; val c = app; thread { Thread.sleep(400); DailyWidget.refresh(c) } }
+    /** The check beside today's card in the plan. */
+    fun tickCard() {
+        val c = progress.value.plan.card(content, today) ?: return
+        if (progress.value.plan.cardDone(today)) { store.update { it.reopenCard(today) }; return }
+        markRead(c); if (progress.value.plan.days.size == content.course.size) { party = Party(null); say("You have finished the 40 days") }
+    }
+    fun tickFact() { val p = progress.value; p.plan.fact(content, p.seen, today)?.let { setSeen(it.id, !p.plan.factDone(today)) } }
     fun readIn(p: Progress, place: Int) = content.inPlace(place).count { it.id in p.read }
     fun markRead(c: Card) {
-        store.update { it.copy(read = it.read + c.id) }
+        store.update { it.markCard(content, c.id, true, today) }
         val p = progress.value
         if (c.place !in p.lit && readIn(p, c.place) == 5) { store.update { it.copy(lit = it.lit + c.place) }; party = Party(c.place) }
     }
     /** Nothing counts as read until the reader says so. */
-    fun toggleRead(c: Card) { if (c.id in progress.value.read) { store.update { it.copy(read = it.read - c.id) }; said(false) { markRead(c) } } else { markRead(c); said(true) { store.update { it.copy(read = it.read - c.id) } } } }
+    fun toggleRead(c: Card) { val off = { store.update { it.markCard(content, c.id, false, today) } }; if (c.id in progress.value.read) { off(); said(false) { markRead(c) } } else { markRead(c); said(true, off) } }
     fun toggleStory(id: String) = flip(id in progress.value.stories) { on -> store.update { it.copy(stories = if (on) it.stories + id else it.stories - id) } }
-    fun toggleSeen(id: String) = flip(id in progress.value.seen) { on -> store.update { it.copy(seen = if (on) it.seen + id else it.seen - id) } }
+    fun toggleSeen(id: String) = flip(id in progress.value.seen) { setSeen(id, it) }
+    private fun setSeen(id: String, on: Boolean) = store.update { it.markFact(content, id, on, today) }
+    fun toggleDoubt(id: String) { val was = id in progress.value.doubts; store.update { it.copy(doubts = if (was) it.doubts - id else it.doubts + id) }; say(if (was) "Report removed" else "Added to your reported facts") }
     private fun flip(was: Boolean, set: (Boolean) -> Unit) { set(!was); said(!was) { set(was) } }
     private fun said(read: Boolean, undo: () -> Unit) = say(if (read) "Marked as read" else "Moved back to To read", undo)
     fun toggleSaved(c: Card) { val was = c.id in progress.value.fav; store.update { it.copy(fav = if (was) it.fav - c.id else it.fav + c.id) }; say(if (was) "Removed from saved" else "Saved") }
@@ -96,7 +121,7 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
     // AI
     var fetching by mutableStateOf(false); private set
     var aiMessage by mutableStateOf(""); private set
-    fun updateAi(s: AiSettings) { ai = s; aiMessage = ""; viewModelScope.launch(Dispatchers.IO) { aiStore.save(s) } }
+    fun updateAi(s: AiSettings) { aiChanged = true; ai = s; aiMessage = ""; viewModelScope.launch(Dispatchers.IO) { aiStore.save(s) } }
     fun updateKey(k: String) = updateAi(ai.copy(keys = ai.keys + (ai.provider to k.trim())))
     fun fetchModels() {
         if (fetching) return
@@ -107,7 +132,7 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
                 val l = Ai.models(asked); val p = asked.provider
                 val chosen = ai.models[p].takeIf { m -> l.any { it.id == m } } ?: Ai.pick(p, l)
                 updateAi(ai.copy(lists = ai.lists + (p to l), models = ai.models + (p to chosen), fetched = ai.fetched + (p to System.currentTimeMillis())))
-                aiMessage = "Found ${l.size} models. " + if (ai.ready) "You can now ask questions on any card." else "Add your key to start chatting."
+                aiMessage = "Found ${l.size} models. " + if (ai.ready) "You can now ask questions on any card or fact." else "Add your key to start chatting."
             } catch (e: AiError) { aiMessage = e.message.orEmpty() } finally { fetching = false }
         }
     }
@@ -117,10 +142,10 @@ class AppModel(private val app: Application) : AndroidViewModel(app) {
     var chatError by mutableStateOf<Pair<String, String>?>(null)
     private var job: Job? = null
     fun stop() { job?.cancel() }
-    fun clearChat(c: Card) { val old = progress.value.chat[c.id].orEmpty(); store.update { it.copy(chat = it.chat - c.id) }; say("Chat cleared") { store.update { it.copy(chat = it.chat + (c.id to old)) } } }
+    fun clearChat(c: Subject) { val old = progress.value.chat[c.id].orEmpty(); store.update { it.copy(chat = it.chat - c.id) }; say("Chat cleared") { store.update { it.copy(chat = it.chat + (c.id to old)) } } }
 
     /** Sends a question. If nothing comes back, the question is handed to [onFail] so that the reader need not type it again. */
-    fun ask(c: Card, question: String, onFail: (String) -> Unit) {
+    fun ask(c: Subject, question: String, onFail: (String) -> Unit) {
         if (live != null) return
         val q = Msg(true, question.trim())
         fun chat(f: (List<Msg>) -> List<Msg>) = store.update { it.copy(chat = it.chat + (c.id to f(it.chat[c.id].orEmpty()))) }

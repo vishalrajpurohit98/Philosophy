@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import io.github.vishalrajpurohit98.ashvattha.plain
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
@@ -45,7 +46,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.vishalrajpurohit98.ashvattha.AppModel
 import io.github.vishalrajpurohit98.ashvattha.Progress
-import java.text.Normalizer
 
 @Composable
 fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) {
@@ -75,8 +75,6 @@ fun Journey(m: AppModel, p: Progress, back: () -> Unit, go: (String) -> Unit) {
 }
 }
 
-private val marks = Regex("[\\u0300-\\u036f]")
-internal fun plain(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
 
 @Composable
 fun SearchField(value: String, hint: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
@@ -90,10 +88,9 @@ fun SearchField(value: String, hint: String, modifier: Modifier = Modifier, onCh
 fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
     var find by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
-    val index = remember(m.content) { m.content.cards.map { c -> c to plain(listOf(c.title, c.ref, c.original, c.translit, c.meaning, c.why, c.depth.simple, c.depth.words.toString(), c.now, c.moods.toString(), c.story.toString()).joinToString(" ")) } }
     val word = plain(find.trim())
     var show by rememberSaveable { mutableIntStateOf(0) }
-    val group = remember(word, filter, m.content) { index.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
+    val group = remember(word, filter, m.content) { if (word.isEmpty()) m.content.cards.filter { filter == "All" || it.isIn(filter) } else m.content.cardWords.filter { (c, t) -> (filter == "All" || c.isIn(filter)) && word in t }.map { it.first } }
     // A search looks through everything, read or not.
     val found = if (word.isEmpty()) group.filter { shows(show, it.id in p.read) } else group
     LazyVerticalGrid(GridCells.Adaptive(130.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -109,7 +106,7 @@ fun Library(m: AppModel, p: Progress, go: (String) -> Unit) {
                     Tile(Icons.READ, "Stories", "${p.stories.size} of ${m.content.cards.size + m.content.tales.size} read", Modifier.weight(1f)) { go("stories/0") }
                 }
                 Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
-                    Tile(Icons.BULB, "Facts", "${p.seen.size} of ${m.content.facts.size} read", Modifier.weight(1f)) { go("facts/-1") }
+                    Tile(Icons.BULB, "Facts", "${p.seen.size} of ${m.content.factCount} read", Modifier.weight(1f)) { go("facts/-1") }
                     Tile(Icons.CHAT, "Big questions", "Five thinkers answer", Modifier.weight(1f)) { go("questions/0") }
                 }
                 Heading("All cards", Modifier.padding(top = 10.dp))

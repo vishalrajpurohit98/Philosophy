@@ -6,3 +6,4 @@ local.properties
 *.apk
 .idea/
 .kotlin/
+dist/

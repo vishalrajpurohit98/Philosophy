@@ -96,6 +96,9 @@ class AiStore(dir: File) {
 class AiError(message: String) : Exception(message)
 
 /** Talks to the provider the reader picked, and to nobody else. */
+/** The [brief] tells the model what the reader is looking at. */
+class Subject(val id: String, val title: String, val brief: String, val fact: Boolean)
+
 object Ai {
     private val NOT_CHAT = Regex("whisper|tts|speech|orpheus|guard|embed|moderation|transcri|ocr|image|imagen|veo|lyria|aqa|live|audio|robotics|computer-use|rerank", RegexOption.IGNORE_CASE)
 
@@ -153,6 +156,15 @@ object Ai {
         ?: (if (p == Provider.GEMINI) l.find { "flash" in it.id && "preview" !in it.id && "exp" !in it.id } else l.find { Regex("gpt-oss-120b|llama|qwen|mistral-(small|medium)-latest").containsMatchIn(it.id) })
         ?: l.first()).id
 
+    /** What a chat is about: a card or a fact. */
+    fun about(c: Card) = Subject(c.id, c.title, brief(c), false)
+    fun about(f: Fact, topic: String) = Subject(f.id, f.question, """You are a careful, friendly teacher of science and general knowledge inside a learning app that also teaches philosophy. The reader is looking at this fact.
+Topic: $topic
+Fact: ${f.question}
+More: ${f.answer}${if (f.why.isEmpty()) "" else "\nExplanation: ${f.why}\nWhat it means for you: ${f.use}"}
+Source: ${f.source.ifEmpty { "none. It was written from general knowledge and has not been checked" }}
+How to answer: reply in the language and script of the reader's question. Use plain words and stay under 180 words unless asked for more. If the fact is too simple, disputed, out of date or wrong, say so clearly at the start and give the better version. Never invent a study, a number or a source; if you are not sure, say so. For a health, legal or money question about the reader's own life, give general information and suggest a professional. If the reader seems to be in distress or in danger, respond with care first and encourage them to reach someone they trust or local emergency help.""", true)
+
     fun brief(c: Card) = """You are a warm, careful teacher of Indian and world philosophy inside a learning app. The reader is looking at this card.
 Title: ${c.title}
 Source: ${c.ref}
@@ -168,16 +180,16 @@ Story: ${c.story.title} (${c.story.from}). ${c.story.text}
 How to answer: reply in the language and script of the reader's question. Use plain words and stay under 180 words unless asked for more. Say when something is one school's reading and not settled, and treat every tradition with respect. Never invent a verse, a quotation or a reference; if you are not sure, say so. If the reader seems to be in distress or in danger, respond with care first and encourage them to reach someone they trust or local emergency help."""
 
     /** Emits the whole answer so far, each time more of it arrives. */
-    fun answer(s: AiSettings, card: Card, hinglish: Boolean, chat: List<Msg>): Flow<String> = flow {
+    fun answer(s: AiSettings, about: Subject, hinglish: Boolean, chat: List<Msg>): Flow<String> = flow {
         val gemini = s.provider == Provider.GEMINI
-        fun brief(c: Card) = Ai.brief(c) + if (hinglish) "\nThis reader reads Hinglish: Hindi written in English letters. Answer in simple, natural Hinglish unless the question is in another language." else ""
+        val brief = about.brief + if (hinglish) "\nThis reader reads Hinglish: Hindi written in English letters. Answer in simple, natural Hinglish unless the question is in another language." else ""
         val msgs = chat.takeLast(11).dropWhile { !it.user }
         // Gemma models take no separate instruction, so it goes in front of the first question.
         val noSystem = gemini && "gemma" in s.model
-        fun text(i: Int, m: Msg) = if (i == 0 && noSystem) brief(card) + "\n\nReader: " + m.text else m.text
+        fun text(i: Int, m: Msg) = if (i == 0 && noSystem) brief + "\n\nReader: " + m.text else m.text
         val body = if (gemini) JSONObject().put("contents", JSONArray(msgs.mapIndexed { i, m -> JSONObject().put("role", if (m.user) "user" else "model").put("parts", JSONArray().put(JSONObject().put("text", text(i, m)))) }))
-            .apply { if (!noSystem) put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", brief(card))))) }
-        else JSONObject().put("model", s.model).put("stream", true).put("messages", JSONArray().put(JSONObject().put("role", "system").put("content", brief(card)))
+            .apply { if (!noSystem) put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", brief)))) }
+        else JSONObject().put("model", s.model).put("stream", true).put("messages", JSONArray().put(JSONObject().put("role", "system").put("content", brief))
             .apply { msgs.forEach { put(JSONObject().put("role", if (it.user) "user" else "assistant").put("content", it.text)) } })
         val c = open(s, if (gemini) "/models/${URLEncoder.encode(s.model, "UTF-8")}:streamGenerateContent?alt=sse" else "/chat/completions")
         val stop = currentCoroutineContext().job.invokeOnCompletion { c.disconnect() }

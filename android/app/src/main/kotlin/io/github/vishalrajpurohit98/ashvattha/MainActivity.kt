@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha
 
+import kotlin.concurrent.thread
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) follow(intent)
-        DailyWidget.refresh(this)
+        val app = applicationContext; thread { DailyWidget.refresh(app) }
         setContent {
             val dark = isDark(model.theme)
             LaunchedEffect(dark) {
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private fun follow(i: Intent?) { i?.getStringExtra(OPEN)?.let { model.request = it } }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); follow(intent) }
 
+    override fun onStart() { super.onStart(); model.newDay() }
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) model.quiet()

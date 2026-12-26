@@ -1,0 +1,3 @@
+# The code of this app that runs at the start and in the first minutes. Android prepares it in advance.
+Lio/github/vishalrajpurohit98/ashvattha/**;
+HSPLio/github/vishalrajpurohit98/ashvattha/**->**(**)**

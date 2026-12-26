@@ -127,12 +127,18 @@ e:["Do two people standing side by side see the same rainbow?","Not exactly. Eac
 h:["Saath khade do log kya ek hi indradhanush dekhte hain?","Theek waisa nahi. Har ek apna dekhta hai.","Indradhanush woh roshni hai jise baarish ki boondein mod kar ek khaas kon par wapas bhejti hain, laal ke liye lagbhag 42 degree. Jo boondein aapki aankh tak laal roshni bhejti hain, woh padosi wali boondein nahi hain. Isliye indradhanush ke sire tak kabhi pahuncha nahi ja sakta. Woh aapke saath chalta hai.","Koi cheez sachchi ho sakti hai aur phir bhi is par depend kar sakti hai ki aap kahan khade hain."]},
 ];
 
-// The short facts have no explanation of their own, no named source and no related card.
+// The short facts have no explanation of their own and no related card.
+// A few have been checked against a source, which is shown with them.
+const checked = {
+  41: 'Ghibellini and Meier, 2025, Humanities and Social Sciences Communications', 183: 'Natural History Museum, London', 240: 'NOAA Fisheries', 241: 'PBS Nature', 242: 'Audubon', 295: 'US Geological Survey',
+  322: 'Gadgil, 2003, Annual Review of Earth and Planetary Sciences', 337: 'ThePrint, with facts from the Lok Sabha and PRS India', 338: 'ThePrint, with facts from the Lok Sabha and PRS India', 383: 'NBC News on the tombs at Giza',
+  458: 'CERN', 460: 'TeleGeography', 494: 'Live Science, with botanist Judy Jernstedt', 495: 'Colorado State University', 525: 'Ethnologue', 526: 'Ethnologue',
+};
 const short = []; let topic = -1;
 for (const line of readFileSync(new URL('./more-facts.txt', import.meta.url), 'utf8').split('\n')) {
   if (!line || line.startsWith('# ')) continue;
   if (line.startsWith('## ')) { topic = topics.findIndex(t => t[0] === line.slice(3)); if (topic < 0) throw Error('Unknown topic: ' + line); continue; }
   const p = line.split('|'); if (p.length !== 5) throw Error('Not five parts: ' + line);
-  short.push({ id: 'f' + p[0], t: topic, y: topics[topic][2], r: '', s: '', e: [p[1], p[2], '', ''], h: [p[3], p[4], '', ''] });
+  short.push({ id: 'f' + p[0], t: topic, y: topics[topic][2], r: '', s: checked[p[0]] || '', e: [p[1], p[2], '', ''], h: [p[3], p[4], '', ''] });
 }
 export const facts = [...long, ...short];

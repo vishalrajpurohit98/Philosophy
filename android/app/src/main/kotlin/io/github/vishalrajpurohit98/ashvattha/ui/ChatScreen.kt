@@ -1,5 +1,6 @@
 package io.github.vishalrajpurohit98.ashvattha.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -52,11 +53,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.vishalrajpurohit98.ashvattha.AppModel
-import io.github.vishalrajpurohit98.ashvattha.Card
+import io.github.vishalrajpurohit98.ashvattha.Subject
 import io.github.vishalrajpurohit98.ashvattha.Progress
 
 private val HINTS_HI = listOf("Aasaan shabdon mein samjhaiye", "Main ise aaj kaise use karun?", "Kaun isse asehmat hai?", "Explain this in English")
 private val HINTS = listOf("Explain this simply", "How can I use this today?", "Who disagrees with this?", "इसे हिंदी में समझाइए")
+
+private val FACT_HI = listOf("Aasaan shabdon mein samjhaiye", "Aisa kyun hota hai?", "Rozmarra ki zindagi se ek example dijiye", "Kya yeh sach mein sahi hai?", "Yeh philosophy se kaise juda hai?")
+private val FACT = listOf("Explain it simply", "Why does this happen?", "Give me an example from daily life", "Is this really true?", "How does this connect to philosophy?")
 
 /** Shows bold text and bullet points the way the model meant them. */
 fun styled(t: String): AnnotatedString = buildAnnotatedString {
@@ -69,7 +73,7 @@ fun styled(t: String): AnnotatedString = buildAnnotatedString {
 }
 
 @Composable
-fun ChatScreen(m: AppModel, p: Progress, c: Card, back: () -> Unit, go: (String) -> Unit) {
+fun ChatScreen(m: AppModel, p: Progress, c: Subject, back: () -> Unit, go: (String) -> Unit) {
     val chat = p.chat[c.id].orEmpty(); val live = m.live?.takeIf { it.first == c.id }?.second
     var text by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
@@ -78,18 +82,19 @@ fun ChatScreen(m: AppModel, p: Progress, c: Card, back: () -> Unit, go: (String)
     Column(Modifier.fillMaxSize().background(tones.bg).statusBarsPadding().navigationBarsPadding().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(16.dp, 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             RoundButton(Icons.BACK, "Back", onClick = back)
-            Column(Modifier.weight(1f)) { Heading(c.title, style = Type.heading); Text(if (m.ai.ready) "${m.ai.provider.label}, ${m.ai.list.find { it.id == m.ai.model }?.name ?: m.ai.model}" else "No model connected", color = tones.soft, style = Type.small, maxLines = 1) }
+            Column(Modifier.weight(1f)) { Text(c.title, color = tones.ink, style = Type.heading, maxLines = 2, overflow = TextOverflow.Ellipsis); Text(if (m.ai.ready) "${m.ai.provider.label}, ${m.ai.list.find { it.id == m.ai.model }?.name ?: m.ai.model}" else "No model connected", color = tones.soft, style = Type.small, maxLines = 1) }
             if (chat.isNotEmpty() && live == null) RoundButton(Icons.CLOSE, "Clear chat") { m.clearChat(c) }
         }
+        val title = if (c.fact) "Ask about this fact" else "Ask about this card"
         if (!m.ai.ready) Column(Modifier.widthIn(max = 720.dp).padding(24.dp), Arrangement.spacedBy(14.dp)) {
-            Heading("Ask about this card"); Text("Connect a free AI model first. You need a key from Groq, OpenRouter, Google Gemini or another provider.", color = tones.ink, style = Type.body)
+            Heading(title); Text("Connect a free AI model first. You need a key from Groq, OpenRouter, Google Gemini or another provider.", color = tones.ink, style = Type.body)
             MainButton("Connect a model") { go("settings/ai") }
         } else {
             // The list grows upwards, so the newest message is item 0 and stays in view while it is written.
             Reading(m, Modifier.weight(1f)) { LazyColumn(Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth(), list, PaddingValues(16.dp, 12.dp), true, Arrangement.spacedBy(10.dp)) {
                 if (live != null) item(key = "live") { if (live.isEmpty()) Waiting() else Bubble(live, false) }
                 itemsIndexed(chat.asReversed(), key = { i, _ -> chat.size - i }) { _, x -> Bubble(x.text, x.user) }
-                if (chat.isEmpty() && live == null) item { Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) { Heading("Ask about this card", Modifier.padding(bottom = 6.dp)); (if (m.content.hinglish) HINTS_HI else HINTS).forEach { h -> Pill(h, false) { send(h) } } } }
+                if (chat.isEmpty() && live == null) item { Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) { Heading(title, Modifier.padding(bottom = 6.dp)); (if (c.fact) { if (m.content.hinglish) FACT_HI else FACT } else if (m.content.hinglish) HINTS_HI else HINTS).forEach { h -> Pill(h, false) { send(h) } } } }
             } }
             m.chatError?.takeIf { it.first == c.id }?.let { Text(it.second, Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(20.dp, 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, tones.accent, style = Type.label) }
             Row(Modifier.widthIn(max = 720.dp).padding(16.dp, 6.dp), Arrangement.spacedBy(10.dp), Alignment.Bottom) {

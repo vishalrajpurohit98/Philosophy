@@ -63,8 +63,15 @@ adb shell dumpsys notification --noredact | grep -q "pkg=$APP" && echo 'The noti
 adb shell cmd statusbar expand-notifications; sleep 2; shot notification
 title=$(adb shell dumpsys notification --noredact | grep -A40 "pkg=$APP" | grep -oE 'android.title=String \([^)]*\)' | head -1 | sed -E 's/.*\((.*)\)/\1/'); echo "Today: $title"
 tap "$title"; sees 'In simple words'; shot fromnotification; adb shell input keyevent BACK
+# The daily plan. A card that was read before still gets its day, and the reminder then speaks of the fact alone.
+sees 'Search a word'; adb shell input keyevent BACK; sees 'See the plan'; tap 'See the plan'; sees 'What would you like each day'; tap 'Start the plan'; sees '0 of 40 days done'; shot plan
+adb shell input keyevent BACK; sees 'Day 1 of 40'; tap 'Mark today’s card as read'; sees 'Tomorrow: Your own path'; shot plantoday
+adb shell am broadcast -a "$APP.REMIND" -n "$APP/.DailyReceiver" >/dev/null; sleep 3; adb shell dumpsys notification --noredact | grep -q 'Your fact for today' && echo 'The reminder follows the plan'
+# A short fact opens, with its button for questions.
+tap Learn; sees 'Search a word'; tap Facts; sees 'To read 549'; tap Body; sees 'Who has more bones'; tap 'Who has more bones: a baby or an adult.'; sees 'Ask about this fact'; shot factopen; tap 'Ask about this fact'; sees 'Connect a free AI model first'; shot factask
+adb shell input keyevent BACK; sees 'Who has more bones'; adb shell input keyevent BACK
 # The home screen widget. Home screens differ, so this part only takes pictures.
-sees 'Search a word'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 3)) 400; sleep 1
+sees 'Search a word'; tap Settings; sees 'Text size'; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 5)) 400; sleep 1
 if tap 'Add the widget'; then sleep 3; shot addwidget; tap 'Add to home screen' || tap 'Add automatically' || true; sleep 3; adb shell input keyevent HOME; sleep 3; shot home; fi || true
 if adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $APP"; then adb logcat -d | grep -A25 'FATAL EXCEPTION'; exit 1; fi
 echo 'The app opens and works'
